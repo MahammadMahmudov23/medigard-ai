@@ -1,154 +1,298 @@
-import React, { useState } from 'react';
+import { useState, type ElementType, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
+import {
+  User, Bell, Eye, Globe, Shield, Info,
+  LogOut, ChevronRight, ChevronDown, ArrowLeft,
+} from 'lucide-react';
 import { authApi } from '../services/api';
 import { useAuthStore } from '../store/authStore';
+import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { PINPad } from '../components/PINPad';
 import toast from 'react-hot-toast';
 
+function Toggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
+  return (
+    <motion.button
+      onClick={onToggle}
+      animate={{ backgroundColor: on ? 'var(--accent-primary)' : 'var(--bg-elevated)' }}
+      transition={{ duration: 0.2 }}
+      style={{
+        position: 'relative',
+        width: 48, height: 26,
+        borderRadius: 13,
+        border: `1px solid ${on ? 'var(--accent-primary)' : 'var(--border-subtle)'}`,
+        cursor: 'pointer',
+        flexShrink: 0,
+      }}
+      aria-pressed={on}
+    >
+      <motion.span
+        animate={{ x: on ? 23 : 2 }}
+        transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+        style={{
+          position: 'absolute', top: 2,
+          width: 20, height: 20, borderRadius: '50%',
+          background: '#fff',
+          boxShadow: '0 1px 4px rgba(0,0,0,0.3)',
+        }}
+      />
+    </motion.button>
+  );
+}
+
+function Section({ icon: Icon, title, children, defaultOpen = true }: {
+  icon: ElementType;
+  title: string;
+  children: ReactNode;
+  defaultOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+
+  return (
+    <div style={{
+      background: 'var(--bg-surface)',
+      border: '1px solid var(--border-subtle)',
+      borderRadius: 20,
+      overflow: 'hidden',
+    }}>
+      <button
+        onClick={() => setOpen(v => !v)}
+        style={{
+          width: '100%', textAlign: 'left',
+          padding: '16px 20px',
+          display: 'flex', alignItems: 'center', gap: 12,
+          background: 'none', border: 'none', cursor: 'pointer',
+        }}
+      >
+        <div style={{
+          width: 34, height: 34, borderRadius: 10,
+          background: 'var(--bg-elevated)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          flexShrink: 0,
+        }}>
+          <Icon size={16} color="var(--text-secondary)" />
+        </div>
+        <span style={{ flex: 1, fontSize: 15, fontWeight: 600, color: 'var(--text-primary)' }}>{title}</span>
+        <motion.div animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.2 }}>
+          <ChevronDown size={16} color="var(--text-tertiary)" />
+        </motion.div>
+      </button>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.22 }}
+            style={{ overflow: 'hidden' }}
+          >
+            <div style={{
+              padding: '0 20px 20px',
+              borderTop: '1px solid var(--border-subtle)',
+              paddingTop: 16,
+            }}>
+              {children}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function Row({ label, sublabel, right }: { label: string; sublabel?: string; right: ReactNode }) {
+  return (
+    <div style={{
+      display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+      gap: 12, paddingBottom: 14,
+    }}>
+      <div>
+        <p style={{ fontSize: 14, fontWeight: 500, color: 'var(--text-primary)' }}>{label}</p>
+        {sublabel && <p style={{ fontSize: 12, color: 'var(--text-tertiary)', marginTop: 2 }}>{sublabel}</p>}
+      </div>
+      {right}
+    </div>
+  );
+}
+
 export function SettingsPage() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const { user, clearAuth, isLargeText, isHighContrast, toggleLargeText, toggleHighContrast } = useAuthStore();
-  const [changingPin, setChangingPin] = useState<'current' | 'new' | null>(null);
+  const [pinStep, setPinStep] = useState<'idle' | 'current' | 'new'>('idle');
   const [currentPin, setCurrentPin] = useState('');
 
   const changePinMutation = useMutation({
     mutationFn: ({ current_pin, new_pin }: { current_pin: string; new_pin: string }) =>
       authApi.updateProfile({ current_pin, new_pin }),
     onSuccess: () => {
-      toast.success('PIN changed successfully');
-      setChangingPin(null);
+      toast.success('PIN changed');
+      setPinStep('idle');
       setCurrentPin('');
     },
-    onError: () => toast.error('Failed to change PIN. Check current PIN.'),
+    onError: () => toast.error('Failed — check current PIN'),
   });
 
-  function handleLogout() {
-    if (window.confirm('Sign out of MediGuard AI?')) {
-      clearAuth();
-      navigate('/login');
-    }
-  }
-
-  if (changingPin === 'current') {
+  if (pinStep !== 'idle') {
     return (
-      <div className="p-6 min-h-screen flex flex-col">
-        <button className="self-start text-blue-600 text-lg mb-6" onClick={() => setChangingPin(null)}>← Cancel</button>
-        <h2 className="text-2xl font-bold mb-4">Enter Current PIN</h2>
-        <PINPad onComplete={(pin) => { setCurrentPin(pin); setChangingPin('new'); }} />
-      </div>
-    );
-  }
-
-  if (changingPin === 'new') {
-    return (
-      <div className="p-6 min-h-screen flex flex-col">
-        <button className="self-start text-blue-600 text-lg mb-6" onClick={() => setChangingPin('current')}>← Back</button>
-        <h2 className="text-2xl font-bold mb-4">Enter New PIN</h2>
+      <div style={{ padding: 24, minHeight: '100svh', display: 'flex', flexDirection: 'column' }}>
+        <motion.button
+          whileTap={{ scale: 0.9 }}
+          onClick={() => setPinStep(pinStep === 'new' ? 'current' : 'idle')}
+          style={{
+            alignSelf: 'flex-start',
+            display: 'flex', alignItems: 'center', gap: 6,
+            background: 'none', border: 'none', cursor: 'pointer',
+            color: 'var(--text-secondary)', fontSize: 14, marginBottom: 32,
+          }}
+        >
+          <ArrowLeft size={16} />
+          {t('common.cancel')}
+        </motion.button>
+        <h2 style={{ fontFamily: 'Outfit, sans-serif', fontSize: 24, fontWeight: 700, marginBottom: 32, textAlign: 'center' }}>
+          {pinStep === 'current' ? 'Current PIN' : 'New PIN'}
+        </h2>
         <PINPad
-          label="New 4-digit PIN"
-          onComplete={(newPin) => changePinMutation.mutate({ current_pin: currentPin, new_pin: newPin })}
+          label={pinStep === 'current' ? 'Enter your current PIN' : 'Choose a new 4-digit PIN'}
+          onComplete={(pin) => {
+            if (pinStep === 'current') {
+              setCurrentPin(pin);
+              setPinStep('new');
+            } else {
+              changePinMutation.mutate({ current_pin: currentPin, new_pin: pin });
+            }
+          }}
         />
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col min-h-screen pb-20">
-      <div className="bg-white border-b border-gray-100 px-6 py-4">
-        <h1 className="text-2xl font-bold text-gray-900">Settings</h1>
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100svh', paddingBottom: 80 }}>
+      {/* Header */}
+      <div style={{
+        padding: '20px 24px',
+        background: 'var(--bg-surface)',
+        borderBottom: '1px solid var(--border-subtle)',
+      }}>
+        <h1 style={{ fontFamily: 'Outfit, sans-serif', fontSize: 24, fontWeight: 700 }}>
+          {t('settings.title')}
+        </h1>
       </div>
 
-      <div className="px-6 py-5 space-y-5">
+      <div style={{ flex: 1, padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
         {/* Profile */}
-        <div className="card">
-          <h2 className="text-lg font-bold text-gray-900 mb-3">Profile</h2>
-          <div className="space-y-2 text-base">
-            <div className="flex justify-between">
-              <span className="text-gray-500">Name</span>
-              <span className="font-medium">{user?.name}</span>
-            </div>
-            {user?.date_of_birth && (
-              <div className="flex justify-between">
-                <span className="text-gray-500">Date of Birth</span>
-                <span className="font-medium">{user.date_of_birth}</span>
-              </div>
-            )}
-            {user?.emergency_contact && (
-              <div className="flex flex-col gap-1">
-                <span className="text-gray-500">Emergency Contact</span>
-                <span className="font-medium">{user.emergency_contact}</span>
-              </div>
-            )}
+        <Section icon={User} title={t('settings.profile')}>
+          <Row
+            label={t('login.nameLabel')}
+            right={<span style={{ fontSize: 14, color: 'var(--text-secondary)', fontWeight: 500 }}>{user?.name}</span>}
+          />
+          {user?.date_of_birth && (
+            <Row
+              label="Date of Birth"
+              right={<span style={{ fontSize: 14, color: 'var(--text-secondary)' }}>{user.date_of_birth}</span>}
+            />
+          )}
+        </Section>
+
+        {/* Language */}
+        <Section icon={Globe} title={t('settings.language')}>
+          <div style={{ paddingBottom: 4 }}>
+            <LanguageSwitcher />
           </div>
-        </div>
+        </Section>
 
         {/* Accessibility */}
-        <div className="card">
-          <h2 className="text-lg font-bold text-gray-900 mb-3">Accessibility</h2>
-          <div className="space-y-4">
-            <label className="flex items-center justify-between cursor-pointer">
-              <div>
-                <p className="text-base font-medium text-gray-800">Large Text</p>
-                <p className="text-sm text-gray-500">Increase all text size by 20%</p>
-              </div>
-              <button
-                onClick={toggleLargeText}
-                className={`relative w-14 h-7 rounded-full transition-colors min-h-0 ${isLargeText ? 'bg-blue-600' : 'bg-gray-300'}`}
-              >
-                <span className={`absolute top-0.5 w-6 h-6 bg-white rounded-full shadow transition-transform ${isLargeText ? 'translate-x-7' : 'translate-x-0.5'}`} />
-              </button>
-            </label>
-
-            <label className="flex items-center justify-between cursor-pointer">
-              <div>
-                <p className="text-base font-medium text-gray-800">High Contrast</p>
-                <p className="text-sm text-gray-500">Darker text and borders</p>
-              </div>
-              <button
-                onClick={toggleHighContrast}
-                className={`relative w-14 h-7 rounded-full transition-colors min-h-0 ${isHighContrast ? 'bg-blue-600' : 'bg-gray-300'}`}
-              >
-                <span className={`absolute top-0.5 w-6 h-6 bg-white rounded-full shadow transition-transform ${isHighContrast ? 'translate-x-7' : 'translate-x-0.5'}`} />
-              </button>
-            </label>
-          </div>
-        </div>
-
-        {/* Emergency Info */}
-        <button className="card w-full text-left" onClick={() => navigate('/emergency')}>
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-lg font-bold text-red-600">🆘 Emergency Info</p>
-              <p className="text-sm text-gray-500">Quick access for emergencies</p>
-            </div>
-            <span className="text-gray-400 text-xl">›</span>
-          </div>
-        </button>
+        <Section icon={Eye} title={t('settings.accessibility')}>
+          <Row
+            label={t('settings.largeText')}
+            sublabel="Increase text size by 20%"
+            right={<Toggle on={!!isLargeText} onToggle={toggleLargeText} />}
+          />
+          <Row
+            label={t('settings.highContrast')}
+            sublabel="Stronger borders and text"
+            right={<Toggle on={!!isHighContrast} onToggle={toggleHighContrast} />}
+          />
+        </Section>
 
         {/* Security */}
-        <div className="card">
-          <h2 className="text-lg font-bold text-gray-900 mb-3">Security</h2>
-          <button
-            className="btn-outline text-base py-3"
-            onClick={() => setChangingPin('current')}
+        <Section icon={Shield} title={t('settings.security')}>
+          <motion.button
+            whileTap={{ scale: 0.97 }}
+            onClick={() => setPinStep('current')}
+            style={{
+              width: '100%',
+              padding: '12px 16px',
+              display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+              background: 'var(--bg-elevated)',
+              border: '1px solid var(--border-subtle)',
+              borderRadius: 14,
+              cursor: 'pointer',
+            }}
           >
-            Change PIN
-          </button>
-        </div>
+            <span style={{ fontSize: 14, color: 'var(--text-primary)', fontWeight: 500 }}>Change PIN</span>
+            <ChevronRight size={16} color="var(--text-tertiary)" />
+          </motion.button>
+        </Section>
+
+        {/* Emergency */}
+        <motion.button
+          whileTap={{ scale: 0.98 }}
+          onClick={() => navigate('/emergency')}
+          style={{
+            width: '100%', textAlign: 'left',
+            padding: '16px 20px',
+            background: 'rgba(255,107,107,0.08)',
+            border: '1px solid rgba(255,107,107,0.25)',
+            borderRadius: 20,
+            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+            cursor: 'pointer',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <span style={{ fontSize: 20 }}>🆘</span>
+            <div>
+              <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--accent-coral)' }}>
+                {t('emergency.title')}
+              </p>
+              <p style={{ fontSize: 12, color: 'var(--text-tertiary)', marginTop: 2 }}>
+                Quick access for emergencies
+              </p>
+            </div>
+          </div>
+          <ChevronRight size={16} color="var(--accent-coral)" />
+        </motion.button>
 
         {/* About */}
-        <div className="card text-center">
-          <p className="text-3xl mb-1">💊</p>
-          <p className="font-bold text-gray-900">MediGuard AI</p>
-          <p className="text-gray-400 text-sm mt-0.5">Version 1.0.0</p>
-          <p className="text-gray-400 text-xs mt-1">AI-powered medication management</p>
-        </div>
+        <Section icon={Info} title={t('settings.about')} defaultOpen={false}>
+          <div style={{ textAlign: 'center', padding: '8px 0' }}>
+            <p style={{ fontSize: 28, marginBottom: 8 }}>💊</p>
+            <p style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary)' }}>MediGuard AI</p>
+            <p style={{ fontSize: 12, color: 'var(--text-tertiary)', marginTop: 4 }}>Version 1.0.0</p>
+            <p style={{ fontSize: 12, color: 'var(--text-tertiary)', marginTop: 2 }}>AI-powered medication management</p>
+          </div>
+        </Section>
 
         {/* Logout */}
-        <button className="btn-danger" onClick={handleLogout}>
-          Sign Out
-        </button>
+        <motion.button
+          whileTap={{ scale: 0.97 }}
+          className="btn-danger"
+          onClick={() => {
+            if (window.confirm(t('settings.logoutConfirm'))) {
+              clearAuth();
+              navigate('/login');
+            }
+          }}
+          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
+        >
+          <LogOut size={16} />
+          {t('settings.logout')}
+        </motion.button>
       </div>
     </div>
   );

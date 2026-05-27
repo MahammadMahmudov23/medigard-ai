@@ -1,32 +1,94 @@
-import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
+import { Home, Pill, Zap, BarChart2, Settings } from 'lucide-react';
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Home', icon: '🏠' },
-  { to: '/medications', label: 'Meds', icon: '💊' },
-  { to: '/interactions', label: 'Safety', icon: '⚠️' },
-  { to: '/analytics', label: 'Stats', icon: '📊' },
-  { to: '/settings', label: 'Settings', icon: '⚙️' },
+  { to: '/', key: 'home', Icon: Home, end: true },
+  { to: '/medications', key: 'medications', Icon: Pill, end: false },
+  { to: '/interactions', key: 'interactions', Icon: Zap, end: false },
+  { to: '/analytics', key: 'analytics', Icon: BarChart2, end: false },
+  { to: '/settings', key: 'settings', Icon: Settings, end: false },
 ];
 
 export function BottomNav() {
+  const { t } = useTranslation();
+  const location = useLocation();
+
   return (
-    <nav className="fixed bottom-0 left-0 right-0 max-w-[480px] mx-auto bg-white border-t border-gray-200 safe-area-bottom z-50">
-      <div className="flex">
-        {NAV_ITEMS.map(item => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            end={item.to === '/'}
-            className={({ isActive }) =>
-              `flex-1 flex flex-col items-center justify-center py-2 min-h-[60px] transition-colors
-              ${isActive ? 'text-blue-600' : 'text-gray-500'}`
-            }
-          >
-            <span className="text-2xl">{item.icon}</span>
-            <span className="text-xs mt-0.5 font-medium">{item.label}</span>
-          </NavLink>
-        ))}
+    <nav
+      style={{
+        position: 'fixed',
+        bottom: 0,
+        left: 0,
+        right: 0,
+        maxWidth: 480,
+        margin: '0 auto',
+        zIndex: 50,
+        background: 'rgba(10,14,26,0.85)',
+        backdropFilter: 'blur(24px)',
+        WebkitBackdropFilter: 'blur(24px)',
+        borderTop: '1px solid var(--border-subtle)',
+        paddingBottom: 'env(safe-area-inset-bottom, 0)',
+      }}
+    >
+      <div style={{ display: 'flex', height: 64 }}>
+        {NAV_ITEMS.map(({ to, key, Icon, end }) => {
+          const isActive = end
+            ? location.pathname === to
+            : location.pathname.startsWith(to);
+
+          return (
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3, textDecoration: 'none', position: 'relative' }}
+            >
+              <AnimatePresence>
+                {isActive && (
+                  <motion.div
+                    layoutId="nav-pill"
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.8 }}
+                    transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                    style={{
+                      position: 'absolute',
+                      top: 8,
+                      width: 44,
+                      height: 28,
+                      borderRadius: 'var(--radius-pill)',
+                      background: 'rgba(79,195,247,0.15)',
+                      border: '1px solid rgba(79,195,247,0.25)',
+                    }}
+                  />
+                )}
+              </AnimatePresence>
+
+              <motion.div
+                animate={{
+                  color: isActive ? 'var(--accent-primary)' : 'var(--text-tertiary)',
+                  scale: isActive ? 1.1 : 1,
+                }}
+                transition={{ duration: 0.15 }}
+                style={{ position: 'relative', zIndex: 1, lineHeight: 1 }}
+              >
+                <Icon size={20} strokeWidth={isActive ? 2.2 : 1.8} />
+              </motion.div>
+
+              <motion.span
+                animate={{
+                  color: isActive ? 'var(--accent-primary)' : 'var(--text-tertiary)',
+                  fontWeight: isActive ? 600 : 400,
+                }}
+                style={{ fontSize: 10, letterSpacing: '0.02em', position: 'relative', zIndex: 1 }}
+              >
+                {t(`nav.${key}`)}
+              </motion.span>
+            </NavLink>
+          );
+        })}
       </div>
     </nav>
   );

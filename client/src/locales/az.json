@@ -1,0 +1,184 @@
+{
+  "app": {
+    "name": "MediGuard AI",
+    "tagline": "Ağıllı dərman köməkçiniz"
+  },
+  "nav": {
+    "home": "Ana Səhifə",
+    "medications": "Dərmanlar",
+    "interactions": "Qarşılıqlı Təsir",
+    "analytics": "Analitika",
+    "settings": "Parametrlər"
+  },
+  "greeting": {
+    "morning": "Sabahınız xeyir",
+    "afternoon": "Günortanız xeyir",
+    "evening": "Axşamınız xeyir"
+  },
+  "home": {
+    "nextDose": "Növbəti doz",
+    "noPending": "Bütün dozlar qəbul edilib",
+    "noPendingSubtitle": "Bu gün üçün hamısı tamamdır",
+    "adherence": "Riayət",
+    "todaySchedule": "Bu günün cədvəli",
+    "noSchedule": "Planlanmış doz yoxdur",
+    "noScheduleSubtitle": "Başlamaq üçün dərman əlavə edin",
+    "inTime": "{{time}} sonra",
+    "overdue": "Gecikib",
+    "doseIn": "Doz:",
+    "allDone": "Bu gün üçün hamısı hazırdır!"
+  },
+  "pill": {
+    "take": "Qəbul et",
+    "skip": "Keç",
+    "taken": "Qəbul edilib",
+    "skipped": "Keçirilib",
+    "missed": "Buraxılıb",
+    "withFood": "Yeməklə",
+    "confirmTake": "Dozu təsdiqlə",
+    "confirmMessage": "{{name}} {{dosage}} qəbul edildi kimi qeyd edilsin?",
+    "overdoseWarning": "Yaxınlarda qəbul edilib — ləğv etməyi təsdiqlə?",
+    "cancel": "Ləğv et",
+    "confirm": "Təsdiqlə"
+  },
+  "medications": {
+    "title": "Dərmanlar",
+    "add": "Dərman əlavə et",
+    "empty": "Dərman yoxdur",
+    "emptySubtitle": "Başlamaq üçün ilk dərmanı əlavə edin",
+    "name": "Dərmanın adı",
+    "dosage": "Dozaj",
+    "form": "Forma",
+    "color": "Rəng",
+    "instructions": "Təlimatlar",
+    "delete": "Sil",
+    "deleteConfirm": "{{name}} silinsin?",
+    "forms": {
+      "tablet": "Tablet",
+      "capsule": "Kapsul",
+      "liquid": "Maye",
+      "injection": "İnyeksiya",
+      "patch": "Yapışqan",
+      "inhaler": "İnhalyator",
+      "drops": "Damcılar",
+      "cream": "Krem"
+    }
+  },
+  "schedule": {
+    "title": "Cədvəl",
+    "add": "Cədvəl əlavə et",
+    "time": "Vaxt",
+    "days": "Günlər",
+    "withFood": "Yeməklə qəbul et",
+    "frequency": "Tezlik",
+    "everyDay": "Hər gün"
+  },
+  "interactions": {
+    "title": "Dərman Qarşılıqlı Təsiri",
+    "subtitle": "AI ilə dəstəklənən qarşılıqlı təsir yoxlayıcısı",
+    "check": "Qarşılıqlı təsiri yoxla",
+    "checking": "Yoxlanılır...",
+    "noMeds": "Yoxlamaq üçün dərman əlavə edin",
+    "safe": "Heç bir qarşılıqlı təsir aşkarlanmadı",
+    "safeSubtitle": "Dərmanlarınız birlikdə təhlükəsiz görünür",
+    "severity": {
+      "none": "Qarşılıqlı təsir yoxdur",
+      "mild": "Zəif",
+      "moderate": "Orta",
+      "severe": "Güclü",
+      "contraindicated": "Əks göstərişlidir"
+    },
+    "graphTitle": "Qarşılıqlı Təsir Şəbəkəsi"
+  },
+  "analytics": {
+    "title": "Analitika",
+    "adherenceRate": "Riayət dərəcəsi",
+    "streakDays": "Günlük ardıcıllıq",
+    "totalDoses": "Ümumi dozlar",
+    "missedDoses": "Buraxılan dozlar",
+    "weeklyView": "Həftəlik baxış",
+    "heatmap": "Doz istilik xəritəsi",
+    "insights": "AI Təhlili",
+    "insightsLoading": "Dərman rejimiz təhlil edilir...",
+    "period": {
+      "week": "Həftə",
+      "month": "Ay",
+      "quarter": "Rüb"
+    }
+  },
+  "scan": {
+    "title": "Resepti Skan et",
+    "subtitle": "Resepti skan etmək üçün kameranı istifadə edin",
+    "tapToCapture": "Çəkmək üçün toxunun",
+    "processing": "Emal edilir...",
+    "detected": "Aşkarlanmış dərmanlar",
+    "addAll": "Hamısını əlavə et",
+    "retry": "Yenidən skan et",
+    "noCamera": "Kamera mövcud deyil"
+  },
+  "settings": {
+    "title": "Parametrlər",
+    "profile": "Profil",
+    "notifications": "Bildirişlər",
+    "accessibility": "Əlçatımlılıq",
+    "language": "Dil",
+    "security": "Təhlükəsizlik",
+    "about": "Haqqında",
+    "logout": "Çıxış",
+    "logoutConfirm": "MediGuard-dan çıxılsın?",
+    "largeText": "Böyük Mətn",
+    "highContrast": "Yüksək Kontrast",
+    "pushEnabled": "Push Bildirişlər",
+    "reminderTime": "Xatırlatma Vaxtı",
+    "version": "Versiya"
+  },
+  "login": {
+    "welcome": "Xoş gəldiniz",
+    "nameLabel": "Adınız",
+    "namePlaceholder": "Adınızı daxil edin",
+    "continue": "Davam et",
+    "newUser": "İlk dəfəsiniz? Hesab yaradın",
+    "enterPin": "PIN daxil edin",
+    "pinHint": "4 rəqəmli PIN"
+  },
+  "setup": {
+    "title": "Hesab Yarat",
+    "nameLabel": "Tam ad",
+    "namePlaceholder": "Adınız",
+    "createPin": "PIN yarat",
+    "confirmPin": "PINi təsdiqlə",
+    "pinMismatch": "PIN-lər uyğun gəlmir",
+    "submit": "Hesab Yarat",
+    "alreadyHave": "Hesabınız var? Daxil olun"
+  },
+  "emergency": {
+    "title": "Təcili Yardım",
+    "call": "Təcili çağırış",
+    "contacts": "Təcili Əlaqələr",
+    "myMeds": "Mənim Dərmanlarım",
+    "shareInfo": "Tibbi məlumatı paylaş"
+  },
+  "errors": {
+    "generic": "Bir şey yanlış getdi",
+    "network": "Şəbəkə xətası — yenidən cəhd edin",
+    "wrongPin": "Yanlış ad və ya PIN",
+    "doseRecorded": "Doz qeyd edildi!",
+    "doseFailed": "Dozu qeyd etmək mümkün olmadı",
+    "addedMed": "Dərman əlavə edildi",
+    "deletedMed": "Dərman silindi"
+  },
+  "common": {
+    "loading": "Yüklənir...",
+    "save": "Saxla",
+    "cancel": "Ləğv et",
+    "delete": "Sil",
+    "edit": "Redaktə et",
+    "add": "Əlavə et",
+    "close": "Bağla",
+    "back": "Geri",
+    "next": "İrəli",
+    "done": "Hazır",
+    "yes": "Bəli",
+    "no": "Xeyr"
+  }
+}

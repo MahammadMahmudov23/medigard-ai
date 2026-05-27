@@ -1,0 +1,184 @@
+{
+  "app": {
+    "name": "MediGuard AI",
+    "tagline": "Ваш умный помощник по лекарствам"
+  },
+  "nav": {
+    "home": "Главная",
+    "medications": "Лекарства",
+    "interactions": "Взаимодействия",
+    "analytics": "Аналитика",
+    "settings": "Настройки"
+  },
+  "greeting": {
+    "morning": "Доброе утро",
+    "afternoon": "Добрый день",
+    "evening": "Добрый вечер"
+  },
+  "home": {
+    "nextDose": "Следующий приём",
+    "noPending": "Все приёмы выполнены",
+    "noPendingSubtitle": "На сегодня всё готово",
+    "adherence": "Соблюдение",
+    "todaySchedule": "Расписание на сегодня",
+    "noSchedule": "Приёмов не запланировано",
+    "noScheduleSubtitle": "Добавьте лекарства для начала",
+    "inTime": "через {{time}}",
+    "overdue": "Просрочено",
+    "doseIn": "Приём через",
+    "allDone": "На сегодня всё!"
+  },
+  "pill": {
+    "take": "Принять",
+    "skip": "Пропустить",
+    "taken": "Принято",
+    "skipped": "Пропущено",
+    "missed": "Пропущено",
+    "withFood": "С едой",
+    "confirmTake": "Подтвердить приём",
+    "confirmMessage": "Записать {{name}} {{dosage}} как принятое?",
+    "overdoseWarning": "Недавно уже принято — подтвердить отмену?",
+    "cancel": "Отмена",
+    "confirm": "Подтвердить"
+  },
+  "medications": {
+    "title": "Лекарства",
+    "add": "Добавить лекарство",
+    "empty": "Нет лекарств",
+    "emptySubtitle": "Добавьте первое лекарство для начала",
+    "name": "Название лекарства",
+    "dosage": "Дозировка",
+    "form": "Форма",
+    "color": "Цвет",
+    "instructions": "Инструкции",
+    "delete": "Удалить",
+    "deleteConfirm": "Удалить {{name}}?",
+    "forms": {
+      "tablet": "Таблетка",
+      "capsule": "Капсула",
+      "liquid": "Жидкость",
+      "injection": "Инъекция",
+      "patch": "Пластырь",
+      "inhaler": "Ингалятор",
+      "drops": "Капли",
+      "cream": "Крем"
+    }
+  },
+  "schedule": {
+    "title": "Расписание",
+    "add": "Добавить расписание",
+    "time": "Время",
+    "days": "Дни",
+    "withFood": "Принимать с едой",
+    "frequency": "Частота",
+    "everyDay": "Каждый день"
+  },
+  "interactions": {
+    "title": "Взаимодействие препаратов",
+    "subtitle": "Проверка взаимодействий с ИИ",
+    "check": "Проверить взаимодействия",
+    "checking": "Проверяем...",
+    "noMeds": "Добавьте лекарства для проверки",
+    "safe": "Взаимодействий не обнаружено",
+    "safeSubtitle": "Ваши лекарства, по всей видимости, безопасны вместе",
+    "severity": {
+      "none": "Нет взаимодействия",
+      "mild": "Слабое",
+      "moderate": "Умеренное",
+      "severe": "Сильное",
+      "contraindicated": "Противопоказано"
+    },
+    "graphTitle": "Сеть взаимодействий"
+  },
+  "analytics": {
+    "title": "Аналитика",
+    "adherenceRate": "Соблюдение режима",
+    "streakDays": "Дней подряд",
+    "totalDoses": "Всего приёмов",
+    "missedDoses": "Пропущенных",
+    "weeklyView": "Недельный обзор",
+    "heatmap": "Тепловая карта приёмов",
+    "insights": "ИИ-аналитика",
+    "insightsLoading": "Анализируем ваш режим приёма...",
+    "period": {
+      "week": "Неделя",
+      "month": "Месяц",
+      "quarter": "Квартал"
+    }
+  },
+  "scan": {
+    "title": "Сканировать рецепт",
+    "subtitle": "Используйте камеру для сканирования рецепта",
+    "tapToCapture": "Нажмите для съёмки",
+    "processing": "Обработка...",
+    "detected": "Обнаруженные лекарства",
+    "addAll": "Добавить все",
+    "retry": "Сканировать снова",
+    "noCamera": "Камера недоступна"
+  },
+  "settings": {
+    "title": "Настройки",
+    "profile": "Профиль",
+    "notifications": "Уведомления",
+    "accessibility": "Доступность",
+    "language": "Язык",
+    "security": "Безопасность",
+    "about": "О приложении",
+    "logout": "Выйти",
+    "logoutConfirm": "Выйти из MediGuard?",
+    "largeText": "Крупный текст",
+    "highContrast": "Высокий контраст",
+    "pushEnabled": "Push-уведомления",
+    "reminderTime": "Время напоминания",
+    "version": "Версия"
+  },
+  "login": {
+    "welcome": "С возвращением",
+    "nameLabel": "Ваше имя",
+    "namePlaceholder": "Введите имя",
+    "continue": "Продолжить",
+    "newUser": "Впервые? Создать аккаунт",
+    "enterPin": "Введите PIN",
+    "pinHint": "4-значный PIN"
+  },
+  "setup": {
+    "title": "Создать аккаунт",
+    "nameLabel": "Полное имя",
+    "namePlaceholder": "Ваше имя",
+    "createPin": "Создать PIN",
+    "confirmPin": "Подтвердить PIN",
+    "pinMismatch": "PIN-коды не совпадают",
+    "submit": "Создать аккаунт",
+    "alreadyHave": "Уже есть аккаунт? Войти"
+  },
+  "emergency": {
+    "title": "Экстренная помощь",
+    "call": "Вызвать скорую",
+    "contacts": "Экстренные контакты",
+    "myMeds": "Мои лекарства",
+    "shareInfo": "Поделиться мед. инфо"
+  },
+  "errors": {
+    "generic": "Что-то пошло не так",
+    "network": "Ошибка сети — повторите попытку",
+    "wrongPin": "Неверное имя или PIN",
+    "doseRecorded": "Приём записан!",
+    "doseFailed": "Не удалось записать приём",
+    "addedMed": "Лекарство добавлено",
+    "deletedMed": "Лекарство удалено"
+  },
+  "common": {
+    "loading": "Загрузка...",
+    "save": "Сохранить",
+    "cancel": "Отмена",
+    "delete": "Удалить",
+    "edit": "Изменить",
+    "add": "Добавить",
+    "close": "Закрыть",
+    "back": "Назад",
+    "next": "Далее",
+    "done": "Готово",
+    "yes": "Да",
+    "no": "Нет"
+  }
+}

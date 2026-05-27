@@ -1,0 +1,184 @@
+{
+  "app": {
+    "name": "MediGuard AI",
+    "tagline": "Your intelligent medication companion"
+  },
+  "nav": {
+    "home": "Home",
+    "medications": "Medications",
+    "interactions": "Interactions",
+    "analytics": "Analytics",
+    "settings": "Settings"
+  },
+  "greeting": {
+    "morning": "Good morning",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening"
+  },
+  "home": {
+    "nextDose": "Next dose",
+    "noPending": "All doses complete",
+    "noPendingSubtitle": "You're all caught up for today",
+    "adherence": "Adherence",
+    "todaySchedule": "Today's Schedule",
+    "noSchedule": "No doses scheduled",
+    "noScheduleSubtitle": "Add medications to get started",
+    "inTime": "in {{time}}",
+    "overdue": "Overdue",
+    "doseIn": "Dose in",
+    "allDone": "All done for today!"
+  },
+  "pill": {
+    "take": "Take",
+    "skip": "Skip",
+    "taken": "Taken",
+    "skipped": "Skipped",
+    "missed": "Missed",
+    "withFood": "With food",
+    "confirmTake": "Confirm dose",
+    "confirmMessage": "Record {{name}} {{dosage}} as taken?",
+    "overdoseWarning": "Already taken recently — confirm override?",
+    "cancel": "Cancel",
+    "confirm": "Confirm"
+  },
+  "medications": {
+    "title": "Medications",
+    "add": "Add Medication",
+    "empty": "No medications",
+    "emptySubtitle": "Add your first medication to get started",
+    "name": "Medication name",
+    "dosage": "Dosage",
+    "form": "Form",
+    "color": "Color",
+    "instructions": "Instructions",
+    "delete": "Delete",
+    "deleteConfirm": "Delete {{name}}?",
+    "forms": {
+      "tablet": "Tablet",
+      "capsule": "Capsule",
+      "liquid": "Liquid",
+      "injection": "Injection",
+      "patch": "Patch",
+      "inhaler": "Inhaler",
+      "drops": "Drops",
+      "cream": "Cream"
+    }
+  },
+  "schedule": {
+    "title": "Schedule",
+    "add": "Add Schedule",
+    "time": "Time",
+    "days": "Days",
+    "withFood": "Take with food",
+    "frequency": "Frequency",
+    "everyDay": "Every day"
+  },
+  "interactions": {
+    "title": "Drug Interactions",
+    "subtitle": "AI-powered interaction checker",
+    "check": "Check Interactions",
+    "checking": "Checking...",
+    "noMeds": "Add medications to check interactions",
+    "safe": "No interactions detected",
+    "safeSubtitle": "Your medications appear to be safe together",
+    "severity": {
+      "none": "No interaction",
+      "mild": "Mild",
+      "moderate": "Moderate",
+      "severe": "Severe",
+      "contraindicated": "Contraindicated"
+    },
+    "graphTitle": "Interaction Network"
+  },
+  "analytics": {
+    "title": "Analytics",
+    "adherenceRate": "Adherence Rate",
+    "streakDays": "Day Streak",
+    "totalDoses": "Total Doses",
+    "missedDoses": "Missed Doses",
+    "weeklyView": "Weekly View",
+    "heatmap": "Dose Heatmap",
+    "insights": "AI Insights",
+    "insightsLoading": "Analyzing your medication patterns...",
+    "period": {
+      "week": "Week",
+      "month": "Month",
+      "quarter": "Quarter"
+    }
+  },
+  "scan": {
+    "title": "Scan Prescription",
+    "subtitle": "Use your camera to scan a prescription",
+    "tapToCapture": "Tap to capture",
+    "processing": "Processing...",
+    "detected": "Detected medications",
+    "addAll": "Add All",
+    "retry": "Scan Again",
+    "noCamera": "Camera not available"
+  },
+  "settings": {
+    "title": "Settings",
+    "profile": "Profile",
+    "notifications": "Notifications",
+    "accessibility": "Accessibility",
+    "language": "Language",
+    "security": "Security",
+    "about": "About",
+    "logout": "Sign Out",
+    "logoutConfirm": "Sign out of MediGuard?",
+    "largeText": "Large Text",
+    "highContrast": "High Contrast",
+    "pushEnabled": "Push Notifications",
+    "reminderTime": "Reminder Time",
+    "version": "Version"
+  },
+  "login": {
+    "welcome": "Welcome back",
+    "nameLabel": "Your name",
+    "namePlaceholder": "Enter your name",
+    "continue": "Continue",
+    "newUser": "New here? Create account",
+    "enterPin": "Enter PIN",
+    "pinHint": "4-digit PIN"
+  },
+  "setup": {
+    "title": "Create Account",
+    "nameLabel": "Full name",
+    "namePlaceholder": "Your name",
+    "createPin": "Create PIN",
+    "confirmPin": "Confirm PIN",
+    "pinMismatch": "PINs do not match",
+    "submit": "Create Account",
+    "alreadyHave": "Already have an account? Sign in"
+  },
+  "emergency": {
+    "title": "Emergency",
+    "call": "Call Emergency",
+    "contacts": "Emergency Contacts",
+    "myMeds": "My Medications",
+    "shareInfo": "Share Medical Info"
+  },
+  "errors": {
+    "generic": "Something went wrong",
+    "network": "Network error — please try again",
+    "wrongPin": "Wrong name or PIN",
+    "doseRecorded": "Dose recorded!",
+    "doseFailed": "Failed to record dose",
+    "addedMed": "Medication added",
+    "deletedMed": "Medication deleted"
+  },
+  "common": {
+    "loading": "Loading...",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "add": "Add",
+    "close": "Close",
+    "back": "Back",
+    "next": "Next",
+    "done": "Done",
+    "yes": "Yes",
+    "no": "No"
+  }
+}

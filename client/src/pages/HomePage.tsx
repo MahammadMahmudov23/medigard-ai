@@ -1,6 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
+import { Plus, ChevronRight, Clock } from 'lucide-react';
 import { scheduleApi, analyticsApi } from '../services/api';
 import { PillCard } from '../components/PillCard';
 import { AdherenceRing } from '../components/AdherenceRing';
@@ -22,13 +25,49 @@ interface ScheduleItem {
   taken_time?: string;
 }
 
+function useCountdown(targetTime: string | undefined) {
+  const [label, setLabel] = useState('');
+  const rafRef = useRef<number>(0);
+
+  useEffect(() => {
+    if (!targetTime) { setLabel(''); return; }
+
+    function tick() {
+      const now = new Date();
+      const [h, m] = targetTime!.split(':').map(Number);
+      const target = new Date();
+      target.setHours(h, m, 0, 0);
+      const diffMs = target.getTime() - now.getTime();
+      const diffMin = Math.round(diffMs / 60000);
+
+      if (diffMin > 60) {
+        const hrs = Math.floor(diffMin / 60);
+        const mins = diffMin % 60;
+        setLabel(`${hrs}h ${mins}m`);
+      } else if (diffMin > 0) {
+        setLabel(`${diffMin}m`);
+      } else if (diffMin >= -5) {
+        setLabel('NOW');
+      } else {
+        setLabel('overdue');
+      }
+      rafRef.current = window.setTimeout(tick, 30000);
+    }
+
+    tick();
+    return () => clearTimeout(rafRef.current);
+  }, [targetTime]);
+
+  return label;
+}
+
 export function HomePage() {
   const navigate = useNavigate();
   const { user } = useAuthStore();
   const queryClient = useQueryClient();
+  const { t, i18n } = useTranslation();
   const [confirmDose, setConfirmDose] = useState<ScheduleItem | null>(null);
 
-  // Generate today's dose logs on mount
   useEffect(() => {
     scheduleApi.generateToday().catch(() => {});
   }, []);
@@ -49,15 +88,15 @@ export function HomePage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['schedule-today'] });
       queryClient.invalidateQueries({ queryKey: ['adherence'] });
-      toast.success('Dose recorded!');
+      toast.success(t('errors.doseRecorded'));
       setConfirmDose(null);
     },
     onError: (err: unknown) => {
-      const e = err as { response?: { data?: { error?: string; message?: string; requiresConfirmation?: boolean } } };
+      const e = err as { response?: { data?: { error?: string; message?: string } } };
       if (e.response?.data?.error === 'overdose_warning') {
-        toast.error(e.response.data.message || 'Warning: already taken recently');
+        toast.error(e.response.data.message || t('pill.overdoseWarning'));
       } else {
-        toast.error('Failed to record dose');
+        toast.error(t('errors.doseFailed'));
       }
     },
   });
@@ -73,123 +112,301 @@ export function HomePage() {
   });
 
   const now = new Date();
-  const greeting = now.getHours() < 12 ? 'Good morning' : now.getHours() < 18 ? 'Good afternoon' : 'Good evening';
-  const dateStr = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  const hour = now.getHours();
+  const greetingKey = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
+  const dateStr = now.toLocaleDateString(i18n.language === 'ru' ? 'ru-RU' : i18n.language === 'az' ? 'az-AZ' : 'en-US', {
+    weekday: 'long', month: 'long', day: 'numeric',
+  });
 
   const pending = schedule?.filter(s => s.status === 'pending') || [];
-  const nextDose = pending.sort((a, b) => a.time_of_day.localeCompare(b.time_of_day))[0];
+  const nextDose = [...pending].sort((a, b) => a.time_of_day.localeCompare(b.time_of_day))[0];
+  const countdown = useCountdown(nextDose?.time_of_day);
 
-  let nextDoseLabel = '';
-  if (nextDose) {
-    const [h, m] = nextDose.time_of_day.split(':').map(Number);
-    const doseDate = new Date();
-    doseDate.setHours(h, m, 0, 0);
-    const diff = Math.round((doseDate.getTime() - now.getTime()) / 60000);
-    if (diff > 0) nextDoseLabel = `${nextDose.medication_name} in ${diff} min`;
-    else if (diff >= -30) nextDoseLabel = `${nextDose.medication_name} now!`;
-  }
-
-  const todayRate = adherence?.overall_rate ?? 0;
-  const total = (schedule?.length || 0);
+  const total = schedule?.length || 0;
   const taken = schedule?.filter(s => s.status === 'taken').length || 0;
+  const adherencePct = total > 0 ? Math.round((taken / total) * 100) : 0;
 
   function handleTake(item: ScheduleItem) {
-    if (!item.dose_log_id) {
-      toast.error('Dose log not found. Please refresh.');
-      return;
-    }
+    if (!item.dose_log_id) { toast.error('Dose log not found'); return; }
     setConfirmDose(item);
   }
 
-  function confirmTake() {
-    if (!confirmDose?.dose_log_id) return;
-    takeMutation.mutate(confirmDose.dose_log_id);
-  }
-
   return (
-    <div className="flex flex-col min-h-screen pb-20">
-      {/* Header */}
-      <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white p-6">
-        <p className="text-base opacity-90">{dateStr}</p>
-        <h1 className="text-2xl font-bold mt-1">{greeting}, {user?.name?.split(' ')[0]}!</h1>
-        {nextDoseLabel && (
-          <div className="mt-3 bg-white/20 rounded-xl px-4 py-2">
-            <p className="text-base">⏰ {nextDoseLabel}</p>
-          </div>
-        )}
-      </div>
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100svh', paddingBottom: 80 }}>
+      {/* Hero header */}
+      <motion.div
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
+        style={{
+          background: 'linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-elevated) 100%)',
+          borderBottom: '1px solid var(--border-subtle)',
+          padding: '20px 24px 24px',
+        }}
+      >
+        <p style={{ color: 'var(--text-tertiary)', fontSize: 13, letterSpacing: '0.04em', textTransform: 'uppercase' }}>
+          {dateStr}
+        </p>
+        <h1 style={{ fontFamily: 'Outfit, sans-serif', fontSize: 26, fontWeight: 700, marginTop: 4, color: 'var(--text-primary)' }}>
+          {t(`greeting.${greetingKey}`)}, {user?.name?.split(' ')[0]}
+        </h1>
 
-      {/* Adherence Ring */}
-      <div className="px-6 pt-5 flex items-center justify-between">
+        {/* Next dose countdown card */}
+        <AnimatePresence>
+          {nextDose && countdown && (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ delay: 0.15 }}
+              style={{
+                marginTop: 16,
+                background: countdown === 'NOW'
+                  ? 'linear-gradient(135deg, rgba(77,208,161,0.2), rgba(79,195,247,0.15))'
+                  : 'var(--bg-glass)',
+                border: countdown === 'NOW'
+                  ? '1px solid rgba(77,208,161,0.4)'
+                  : '1px solid var(--border-subtle)',
+                borderRadius: 16,
+                padding: '14px 18px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 12,
+              }}
+            >
+              <div style={{
+                width: 36, height: 36, borderRadius: '50%',
+                background: 'rgba(79,195,247,0.15)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                flexShrink: 0,
+              }}>
+                <Clock size={18} color="var(--accent-primary)" />
+              </div>
+              <div style={{ flex: 1 }}>
+                <p style={{ fontSize: 12, color: 'var(--text-secondary)', marginBottom: 2 }}>
+                  {t('home.nextDose')}
+                </p>
+                <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-primary)' }}>
+                  {nextDose.medication_name} · {nextDose.dosage}
+                </p>
+              </div>
+              <motion.span
+                animate={countdown === 'NOW' ? { scale: [1, 1.08, 1] } : {}}
+                transition={{ repeat: Infinity, duration: 1.5 }}
+                style={{
+                  fontSize: countdown === 'NOW' ? 15 : 18,
+                  fontWeight: 700,
+                  fontFamily: 'DM Mono, monospace',
+                  color: countdown === 'NOW' ? 'var(--accent-mint)' : 'var(--accent-primary)',
+                }}
+              >
+                {countdown === 'NOW' ? 'NOW' : countdown}
+              </motion.span>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.div>
+
+      {/* Adherence + progress */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.2 }}
+        style={{
+          padding: '20px 24px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          background: 'var(--bg-surface)',
+          borderBottom: '1px solid var(--border-subtle)',
+        }}
+      >
         <div>
-          <h2 className="text-xl font-bold text-gray-900">Today's Progress</h2>
-          <p className="text-gray-500 text-base">{taken} of {total} doses taken</p>
+          <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 4 }}>
+            {t('home.todaySchedule')}
+          </p>
+          <p style={{ fontSize: 22, fontWeight: 700, fontFamily: 'Outfit, sans-serif', color: 'var(--text-primary)' }}>
+            {taken} <span style={{ color: 'var(--text-tertiary)', fontSize: 16, fontWeight: 400 }}>/ {total}</span>
+          </p>
+          <p style={{ fontSize: 12, color: 'var(--text-tertiary)', marginTop: 2 }}>
+            {t('home.adherence')} — {adherencePct}%
+          </p>
         </div>
-        <AdherenceRing percentage={total > 0 ? Math.round((taken / total) * 100) : 0} size={90} strokeWidth={10} />
-      </div>
+        <AdherenceRing percentage={adherencePct} size={88} strokeWidth={9} />
+      </motion.div>
 
-      {/* Schedule */}
-      <div className="px-6 mt-5 flex-1">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-xl font-bold text-gray-900">Today's Schedule</h2>
-          <button onClick={() => navigate('/medications/new')} className="bg-blue-600 text-white px-3 py-2 rounded-xl text-base font-medium">
-            + Add
-          </button>
+      {/* Schedule list */}
+      <div style={{ flex: 1, padding: '16px 16px 0' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, padding: '0 8px' }}>
+          <h2 style={{ fontSize: 16, fontWeight: 600, color: 'var(--text-secondary)', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+            {t('home.todaySchedule')}
+          </h2>
+          <motion.button
+            whileTap={{ scale: 0.9 }}
+            onClick={() => navigate('/medications/new')}
+            style={{
+              display: 'flex', alignItems: 'center', gap: 6,
+              background: 'rgba(79,195,247,0.12)',
+              border: '1px solid rgba(79,195,247,0.25)',
+              borderRadius: 'var(--radius-pill)',
+              padding: '6px 14px',
+              color: 'var(--accent-primary)',
+              fontSize: 13, fontWeight: 600, cursor: 'pointer',
+            }}
+          >
+            <Plus size={14} />
+            {t('common.add')}
+          </motion.button>
         </div>
 
         {isLoading ? (
-          <div className="space-y-3">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {[1, 2, 3].map(i => (
-              <div key={i} className="h-24 bg-gray-100 rounded-2xl animate-pulse" />
+              <div key={i} className="skeleton" style={{ height: 88, borderRadius: 20 }} />
             ))}
           </div>
-        ) : schedule?.length === 0 ? (
-          <div className="text-center py-12">
-            <div className="text-5xl mb-4">💊</div>
-            <p className="text-xl text-gray-600 font-medium">No medications today</p>
-            <p className="text-gray-400 mt-2">Add your first medication to get started</p>
-            <button className="btn-primary mt-6" onClick={() => navigate('/medications/new')}>
-              Add Medication
-            </button>
-          </div>
+        ) : !schedule?.length ? (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            style={{ textAlign: 'center', padding: '60px 24px' }}
+          >
+            <div style={{ fontSize: 56, marginBottom: 16 }}>💊</div>
+            <p style={{ fontSize: 18, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 8 }}>
+              {t('home.noSchedule')}
+            </p>
+            <p style={{ fontSize: 14, color: 'var(--text-tertiary)', marginBottom: 28 }}>
+              {t('home.noScheduleSubtitle')}
+            </p>
+            <motion.button
+              whileTap={{ scale: 0.97 }}
+              className="btn-primary"
+              onClick={() => navigate('/medications/new')}
+              style={{ maxWidth: 240, margin: '0 auto' }}
+            >
+              {t('medications.add')}
+            </motion.button>
+          </motion.div>
         ) : (
-          <div className="space-y-3">
-            {schedule?.map(item => (
-              <PillCard
+          <motion.div
+            initial="hidden"
+            animate="visible"
+            variants={{
+              visible: { transition: { staggerChildren: 0.06 } },
+              hidden: {},
+            }}
+            style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
+          >
+            {schedule.map(item => (
+              <motion.div
                 key={item.schedule_id}
-                name={item.medication_name}
-                dosage={item.dosage}
-                form={item.form}
-                color={item.color}
-                timeOfDay={item.time_of_day}
-                withFood={!!item.with_food}
-                status={item.status}
-                instructions={item.instructions}
-                onTake={() => handleTake(item)}
-                onSkip={() => item.dose_log_id && skipMutation.mutate(item.dose_log_id)}
-              />
+                variants={{
+                  hidden: { opacity: 0, y: 16 },
+                  visible: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 400, damping: 28 } },
+                }}
+              >
+                <PillCard
+                  name={item.medication_name}
+                  dosage={item.dosage}
+                  form={item.form}
+                  color={item.color}
+                  timeOfDay={item.time_of_day}
+                  withFood={!!item.with_food}
+                  status={item.status}
+                  instructions={item.instructions}
+                  onTake={() => handleTake(item)}
+                  onSkip={() => item.dose_log_id && skipMutation.mutate(item.dose_log_id)}
+                />
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         )}
       </div>
 
-      {/* Confirm dialog */}
-      {confirmDose && (
-        <div className="fixed inset-0 bg-black/50 flex items-end z-50" onClick={() => setConfirmDose(null)}>
-          <div className="bg-white rounded-t-3xl p-6 w-full max-w-[480px] mx-auto" onClick={e => e.stopPropagation()}>
-            <h3 className="text-xl font-bold text-gray-900 mb-2">Confirm Dose</h3>
-            <p className="text-gray-600 text-base mb-6">
-              Did you just take <strong>{confirmDose.medication_name}</strong> {confirmDose.dosage}?
-            </p>
-            <div className="flex gap-3">
-              <button className="btn-outline" onClick={() => setConfirmDose(null)}>Cancel</button>
-              <button className="btn-success" onClick={confirmTake} disabled={takeMutation.isPending}>
-                {takeMutation.isPending ? 'Saving...' : 'Yes, I took it'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Confirm dose bottom sheet */}
+      <AnimatePresence>
+        {confirmDose && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setConfirmDose(null)}
+              style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', zIndex: 49 }}
+            />
+            <motion.div
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={{ type: 'spring', stiffness: 400, damping: 35 }}
+              onClick={e => e.stopPropagation()}
+              style={{
+                position: 'fixed', bottom: 0, left: 0, right: 0,
+                maxWidth: 480, margin: '0 auto',
+                background: 'var(--bg-elevated)',
+                borderRadius: '24px 24px 0 0',
+                border: '1px solid var(--border-subtle)',
+                borderBottom: 'none',
+                padding: '28px 24px 40px',
+                zIndex: 50,
+              }}
+            >
+              <div style={{ width: 36, height: 4, borderRadius: 2, background: 'var(--border-subtle)', margin: '0 auto 20px' }} />
+              <h3 style={{ fontFamily: 'Outfit, sans-serif', fontSize: 20, fontWeight: 700, marginBottom: 8 }}>
+                {t('pill.confirmTake')}
+              </h3>
+              <p style={{ color: 'var(--text-secondary)', fontSize: 15, marginBottom: 28 }}>
+                {t('pill.confirmMessage', { name: confirmDose.medication_name, dosage: confirmDose.dosage })}
+              </p>
+              <div style={{ display: 'flex', gap: 12 }}>
+                <motion.button
+                  whileTap={{ scale: 0.97 }}
+                  className="btn-secondary"
+                  onClick={() => setConfirmDose(null)}
+                >
+                  {t('common.cancel')}
+                </motion.button>
+                <motion.button
+                  whileTap={{ scale: 0.97 }}
+                  className="btn-primary"
+                  onClick={() => confirmDose.dose_log_id && takeMutation.mutate(confirmDose.dose_log_id)}
+                  disabled={takeMutation.isPending}
+                >
+                  {takeMutation.isPending ? '...' : t('pill.confirm')}
+                </motion.button>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+
+      {/* All done state */}
+      <AnimatePresence>
+        {total > 0 && taken === total && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            style={{
+              position: 'fixed', bottom: 90, left: 24, right: 24,
+              maxWidth: 432, margin: '0 auto',
+              background: 'linear-gradient(135deg, rgba(77,208,161,0.2), rgba(79,195,247,0.15))',
+              border: '1px solid rgba(77,208,161,0.4)',
+              borderRadius: 20,
+              padding: '16px 20px',
+              textAlign: 'center',
+              zIndex: 10,
+              display: 'flex', alignItems: 'center', gap: 12,
+              justifyContent: 'center',
+            }}
+          >
+            <span style={{ fontSize: 24 }}>🎉</span>
+            <span style={{ fontSize: 16, fontWeight: 600, color: 'var(--accent-mint)' }}>
+              {t('home.allDone')}
+            </span>
+            <ChevronRight size={16} color="var(--accent-mint)" />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

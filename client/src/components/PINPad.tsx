@@ -1,12 +1,18 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Delete } from 'lucide-react';
 
 interface PINPadProps {
   onComplete: (pin: string) => void;
   label?: string;
+  error?: boolean;
 }
 
-export function PINPad({ onComplete, label = 'Enter PIN' }: PINPadProps) {
+const DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'back'];
+
+export function PINPad({ onComplete, label = 'Enter PIN', error = false }: PINPadProps) {
   const [pin, setPin] = useState('');
+  const [shake, setShake] = useState(false);
 
   function press(digit: string) {
     if (pin.length >= 4) return;
@@ -16,7 +22,7 @@ export function PINPad({ onComplete, label = 'Enter PIN' }: PINPadProps) {
       setTimeout(() => {
         onComplete(next);
         setPin('');
-      }, 150);
+      }, 160);
     }
   }
 
@@ -24,39 +30,92 @@ export function PINPad({ onComplete, label = 'Enter PIN' }: PINPadProps) {
     setPin(p => p.slice(0, -1));
   }
 
-  const digits = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'];
+  if (error && !shake) {
+    setShake(true);
+    setTimeout(() => setShake(false), 500);
+  }
 
   return (
-    <div className="flex flex-col items-center gap-6">
-      <p className="text-lg font-medium text-gray-600">{label}</p>
-      <div className="flex gap-4">
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 28 }}>
+      {/* Label */}
+      <p style={{ fontSize: 16, color: 'var(--text-secondary)', fontWeight: 500, letterSpacing: '0.02em' }}>
+        {label}
+      </p>
+
+      {/* Dot indicators */}
+      <motion.div
+        animate={shake ? { x: [-8, 8, -6, 6, -4, 4, 0] } : { x: 0 }}
+        transition={{ duration: 0.5 }}
+        style={{ display: 'flex', gap: 16 }}
+      >
         {[0, 1, 2, 3].map(i => (
-          <div
+          <motion.div
             key={i}
-            className={`w-5 h-5 rounded-full border-2 transition-colors ${
-              i < pin.length ? 'bg-blue-600 border-blue-600' : 'border-gray-400'
-            }`}
+            animate={{
+              scale: i < pin.length ? 1.15 : 1,
+              backgroundColor: i < pin.length ? 'var(--accent-primary)' : 'transparent',
+              borderColor: i < pin.length ? 'var(--accent-primary)' : error ? 'var(--accent-coral)' : 'var(--text-tertiary)',
+            }}
+            transition={{ type: 'spring', stiffness: 600, damping: 30 }}
+            style={{
+              width: 14, height: 14, borderRadius: '50%',
+              border: '2px solid var(--text-tertiary)',
+            }}
           />
         ))}
-      </div>
-      <div className="grid grid-cols-3 gap-3 w-full max-w-xs">
-        {digits.map((d, i) => (
-          <button
-            key={i}
-            onClick={() => d === '⌫' ? backspace() : d ? press(d) : undefined}
-            disabled={!d}
-            className={`h-16 text-2xl font-semibold rounded-2xl transition-all active:scale-95
-              ${d === '⌫'
-                ? 'bg-gray-100 text-gray-700 active:bg-gray-200'
-                : d
-                ? 'bg-blue-50 text-blue-800 active:bg-blue-100'
-                : 'invisible'
-              }`}
-            aria-label={d === '⌫' ? 'Delete' : d}
-          >
-            {d}
-          </button>
-        ))}
+      </motion.div>
+
+      {/* Number pad */}
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(3, 1fr)',
+        gap: 12,
+        width: '100%',
+        maxWidth: 280,
+      }}>
+        {DIGITS.map((d, i) => {
+          if (!d) return <div key={i} />;
+
+          const isBack = d === 'back';
+
+          return (
+            <motion.button
+              key={i}
+              whileTap={{ scale: 0.88 }}
+              onClick={() => isBack ? backspace() : press(d)}
+              style={{
+                height: 68,
+                borderRadius: 20,
+                border: '1px solid var(--border-subtle)',
+                background: isBack ? 'transparent' : 'var(--bg-surface)',
+                color: isBack ? 'var(--text-tertiary)' : 'var(--text-primary)',
+                fontSize: 22,
+                fontWeight: 600,
+                fontFamily: 'Outfit, sans-serif',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                transition: 'background 0.1s ease',
+              }}
+              aria-label={isBack ? 'Delete' : d}
+            >
+              <AnimatePresence mode="wait">
+                {isBack ? (
+                  <Delete size={20} />
+                ) : (
+                  <motion.span
+                    key={d}
+                    initial={{ opacity: 0.5 }}
+                    animate={{ opacity: 1 }}
+                  >
+                    {d}
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </motion.button>
+          );
+        })}
       </div>
     </div>
   );

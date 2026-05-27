@@ -1,6 +1,10 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
+import { ArrowRight } from 'lucide-react';
 import { PINPad } from '../components/PINPad';
+import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { authApi } from '../services/api';
 import { useAuthStore } from '../store/authStore';
 import toast from 'react-hot-toast';
@@ -8,67 +12,146 @@ import toast from 'react-hot-toast';
 export function LoginPage() {
   const navigate = useNavigate();
   const { setAuth } = useAuthStore();
+  const { t } = useTranslation();
   const [name, setName] = useState('');
   const [showPin, setShowPin] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [pinError, setPinError] = useState(false);
 
   async function handlePin(pin: string) {
     setLoading(true);
+    setPinError(false);
     try {
       const res = await authApi.login({ name, pin });
       const { token, user } = res.data;
       setAuth(user, token);
       navigate('/');
     } catch {
-      toast.error('Wrong name or PIN. Please try again.');
+      setPinError(true);
+      toast.error(t('errors.wrongPin'));
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white flex flex-col p-6">
-      <div className="text-center mt-12 mb-8">
-        <div className="text-5xl mb-3">💊</div>
-        <h1 className="text-2xl font-bold text-blue-800">MediGuard AI</h1>
+    <div style={{
+      minHeight: '100svh',
+      display: 'flex', flexDirection: 'column',
+      padding: '0 24px',
+      background: 'var(--bg-base)',
+    }}>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: 20 }}>
+        <LanguageSwitcher />
       </div>
 
-      {!showPin ? (
-        <div className="flex flex-col gap-6">
-          <h2 className="text-xl font-semibold text-gray-800">Welcome back</h2>
-          <input
-            type="text"
-            value={name}
-            onChange={e => setName(e.target.value)}
-            placeholder="Your name"
-            className="border-2 border-gray-200 rounded-2xl px-4 py-4 text-xl focus:border-blue-500 focus:outline-none"
-            autoFocus
-          />
-          <button
-            className="btn-primary"
-            onClick={() => setShowPin(true)}
-            disabled={!name.trim()}
+      <motion.div
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        style={{ textAlign: 'center', paddingTop: 40, paddingBottom: 40 }}
+      >
+        <motion.div
+          animate={{ rotate: [0, -5, 5, 0] }}
+          transition={{ delay: 0.5, duration: 0.5 }}
+          style={{ fontSize: 52, marginBottom: 12 }}
+        >
+          💊
+        </motion.div>
+        <h1 style={{
+          fontFamily: 'Outfit, sans-serif',
+          fontSize: 28, fontWeight: 700,
+          background: 'linear-gradient(135deg, var(--accent-primary), var(--accent-mint))',
+          WebkitBackgroundClip: 'text',
+          WebkitTextFillColor: 'transparent',
+          backgroundClip: 'text',
+        }}>
+          MediGuard AI
+        </h1>
+        <p style={{ fontSize: 14, color: 'var(--text-tertiary)', marginTop: 6 }}>
+          {t('app.tagline')}
+        </p>
+      </motion.div>
+
+      <AnimatePresence mode="wait">
+        {!showPin ? (
+          <motion.div
+            key="name"
+            initial={{ opacity: 0, x: 30 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -30 }}
+            style={{ display: 'flex', flexDirection: 'column', gap: 20 }}
           >
-            Continue
-          </button>
-          <button
-            className="text-blue-600 text-base underline text-center"
-            onClick={() => navigate('/setup')}
+            <h2 style={{ fontFamily: 'Outfit, sans-serif', fontSize: 22, fontWeight: 700 }}>
+              {t('login.welcome')}
+            </h2>
+            <input
+              type="text"
+              value={name}
+              onChange={e => setName(e.target.value)}
+              onKeyDown={e => e.key === 'Enter' && name.trim() && setShowPin(true)}
+              placeholder={t('login.namePlaceholder')}
+              className="input-field"
+              autoFocus
+              autoComplete="name"
+              style={{ fontSize: 18 }}
+            />
+            <motion.button
+              whileTap={{ scale: 0.97 }}
+              className="btn-primary"
+              onClick={() => setShowPin(true)}
+              disabled={!name.trim()}
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
+            >
+              {t('login.continue')}
+              <ArrowRight size={18} />
+            </motion.button>
+            <button
+              onClick={() => navigate('/setup')}
+              style={{
+                background: 'none', border: 'none', cursor: 'pointer',
+                color: 'var(--accent-primary)', fontSize: 14, textDecoration: 'underline',
+                textUnderlineOffset: 3,
+              }}
+            >
+              {t('login.newUser')}
+            </button>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="pin"
+            initial={{ opacity: 0, x: 30 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -30 }}
+            style={{ display: 'flex', flexDirection: 'column', gap: 24 }}
           >
-            New user? Set up account
-          </button>
-        </div>
-      ) : (
-        <div className="flex flex-col gap-4">
-          <button className="self-start text-blue-600 text-lg" onClick={() => setShowPin(false)}>← Back</button>
-          <h2 className="text-xl font-semibold text-gray-800">Hello, {name}</h2>
-          {loading ? (
-            <div className="text-center text-gray-500 py-8">Signing in...</div>
-          ) : (
-            <PINPad label="Enter your PIN" onComplete={handlePin} />
-          )}
-        </div>
-      )}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <motion.button
+                whileTap={{ scale: 0.9 }}
+                onClick={() => setShowPin(false)}
+                style={{
+                  background: 'none', border: 'none', cursor: 'pointer',
+                  color: 'var(--text-secondary)', fontSize: 20, lineHeight: 1,
+                }}
+              >
+                ←
+              </motion.button>
+              <h2 style={{ fontFamily: 'Outfit, sans-serif', fontSize: 22, fontWeight: 700 }}>
+                {t('login.enterPin')}, {name}
+              </h2>
+            </div>
+            <PINPad
+              label={t('login.pinHint')}
+              onComplete={handlePin}
+              error={pinError}
+            />
+            {loading && (
+              <p style={{ textAlign: 'center', fontSize: 13, color: 'var(--text-tertiary)' }}>
+                {t('common.loading')}
+              </p>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
