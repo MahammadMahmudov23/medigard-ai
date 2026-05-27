@@ -1,5 +1,4 @@
-// Use relative URL so Vite dev proxy handles it; works in prod too via same-origin
-const API_BASE = '/api';
+const API_BASE = `${import.meta.env.VITE_API_URL || ''}/api`;
 
 export interface ChatMessage {
   role: 'user' | 'assistant';
