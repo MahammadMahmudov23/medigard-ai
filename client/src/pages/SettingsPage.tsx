@@ -4,8 +4,8 @@ import { useMutation } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import {
-  User, Bell, Eye, Globe, Shield, Info,
-  LogOut, ChevronRight, ChevronDown, ArrowLeft,
+  User, Bell, Eye, Globe, Shield, Info, Bot,
+  LogOut, ChevronRight, ChevronDown, ArrowLeft, Trash2,
 } from 'lucide-react';
 import { authApi } from '../services/api';
 import { useAuthStore } from '../store/authStore';
@@ -125,6 +125,8 @@ export function SettingsPage() {
   const { user, clearAuth, isLargeText, isHighContrast, toggleLargeText, toggleHighContrast } = useAuthStore();
   const [pinStep, setPinStep] = useState<'idle' | 'current' | 'new'>('idle');
   const [currentPin, setCurrentPin] = useState('');
+  const [leylaEnabled, setLeylaEnabled] = useState(() => localStorage.getItem('leyla_enabled') !== 'false');
+  const [leylaProactive, setLeylaProactive] = useState(() => localStorage.getItem('leyla_proactive') !== 'false');
 
   const changePinMutation = useMutation({
     mutationFn: ({ current_pin, new_pin }: { current_pin: string; new_pin: string }) =>
@@ -267,6 +269,56 @@ export function SettingsPage() {
           </div>
           <ChevronRight size={16} color="var(--accent-coral)" />
         </motion.button>
+
+        {/* Leyla AI */}
+        <Section icon={Bot} title="Leyla AI" defaultOpen={false}>
+          <Row
+            label="Enable Leyla"
+            sublabel="AI nurse floating on every screen"
+            right={
+              <Toggle
+                on={leylaEnabled}
+                onToggle={() => {
+                  const next = !leylaEnabled;
+                  setLeylaEnabled(next);
+                  localStorage.setItem('leyla_enabled', String(next));
+                }}
+              />
+            }
+          />
+          <Row
+            label="Proactive reminders"
+            sublabel="Leyla notifies before doses"
+            right={
+              <Toggle
+                on={leylaProactive}
+                onToggle={() => {
+                  const next = !leylaProactive;
+                  setLeylaProactive(next);
+                  localStorage.setItem('leyla_proactive', String(next));
+                }}
+              />
+            }
+          />
+          <motion.button
+            whileTap={{ scale: 0.97 }}
+            onClick={() => {
+              localStorage.removeItem('leyla_introduced');
+              toast.success('Chat history cleared');
+            }}
+            style={{
+              width: '100%', padding: '10px 14px',
+              display: 'flex', alignItems: 'center', gap: 8,
+              background: 'rgba(255,107,107,0.08)',
+              border: '1px solid rgba(255,107,107,0.2)',
+              borderRadius: 12, cursor: 'pointer',
+              color: 'var(--accent-coral)', fontSize: 13, fontWeight: 500,
+            }}
+          >
+            <Trash2 size={14} />
+            Clear chat history
+          </motion.button>
+        </Section>
 
         {/* About */}
         <Section icon={Info} title={t('settings.about')} defaultOpen={false}>

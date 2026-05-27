@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'react-hot-toast';
 import { useAuthStore } from './store/authStore';
 import { BottomNav } from './components/BottomNav';
+import { LeylaBubble } from './components/Leyla/LeylaBubble';
 import { useNotifications } from './hooks/useNotifications';
 import { useAccessibility } from './hooks/useAccessibility';
 
@@ -58,6 +59,7 @@ function AuthenticatedApp() {
         </Routes>
       </Suspense>
       <BottomNav />
+      <LeylaBubble />
     </>
   );
 }
