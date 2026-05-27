@@ -93,7 +93,7 @@ router.post('/chat', async (req: AuthRequest, res: Response): Promise<void> => {
 
   try {
     const stream = anthropic.messages.stream({
-      model: 'claude-sonnet-4-20250514',
+      model: 'claude-sonnet-4-6',
       max_tokens: 1024,
       system: LEYLA_SYSTEM + contextSuffix,
       messages: messages.slice(-20), // keep last 20 messages for context
@@ -106,7 +106,7 @@ router.post('/chat', async (req: AuthRequest, res: Response): Promise<void> => {
     }
 
     res.write('data: [DONE]\n\n');
-  } catch (err) {
+  } catch {
     res.write(`data: ${JSON.stringify({ error: 'Leyla is unavailable right now' })}\n\n`);
   } finally {
     res.end();

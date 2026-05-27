@@ -58,7 +58,7 @@ function pairKey(drug1: string, drug2: string): string {
 
 async function analyzeWithClaude(drug1: string, drug2: string): Promise<Interaction> {
   const message = await anthropic.messages.create({
-    model: 'claude-sonnet-4-20250514',
+    model: 'claude-sonnet-4-6',
     max_tokens: 1024,
     system: SYSTEM_PROMPT,
     messages: [

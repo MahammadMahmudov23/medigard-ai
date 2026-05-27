@@ -1,4 +1,5 @@
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+// Use relative URL so Vite dev proxy handles it; works in prod too via same-origin
+const API_BASE = '/api';
 
 export interface ChatMessage {
   role: 'user' | 'assistant';
@@ -41,7 +42,7 @@ export async function streamLeyla(
 ): Promise<void> {
   const token = localStorage.getItem('medigard_token');
 
-  const response = await fetch(`${API_URL}/api/leyla/chat`, {
+  const response = await fetch(`${API_BASE}/leyla/chat`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
