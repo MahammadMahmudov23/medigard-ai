@@ -14,6 +14,7 @@ import { ScanPage } from './pages/ScanPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { EmergencyPage } from './pages/EmergencyPage';
 import { useNotifications } from './hooks/useNotifications';
+import { useAccessibility } from './hooks/useAccessibility';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -24,6 +25,7 @@ const queryClient = new QueryClient({
 function AuthenticatedApp() {
   const { token } = useAuthStore();
   useNotifications(!!token);
+  useAccessibility();
 
   if (!token) return <Navigate to="/login" replace />;
 
