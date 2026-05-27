@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --medical-blue: #0066CC;
+  --medical-green: #00A86B;
+  --medical-red: #FF4444;
+  --medical-orange: #FF8C00;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: #f8f9fa;
+  color: #1a1a2e;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100vh;
+  max-width: 480px;
+  margin: 0 auto;
+  background: white;
+  position: relative;
+}
+
+/* Large touch targets for elderly users */
+button, a, [role="button"] {
+  min-height: 48px;
+  cursor: pointer;
+}
+
+.btn-primary {
+  @apply bg-blue-600 text-white font-semibold rounded-2xl px-6 py-4 text-lg
+    min-h-[56px] active:bg-blue-700 transition-colors disabled:opacity-50
+    disabled:cursor-not-allowed w-full flex items-center justify-center;
+}
+
+.btn-success {
+  @apply bg-emerald-500 text-white font-semibold rounded-2xl px-6 py-4 text-lg
+    min-h-[56px] active:bg-emerald-600 transition-colors w-full flex items-center justify-center;
+}
+
+.btn-danger {
+  @apply bg-red-500 text-white font-semibold rounded-2xl px-6 py-4 text-lg
+    min-h-[56px] active:bg-red-600 transition-colors w-full flex items-center justify-center;
+}
+
+.btn-outline {
+  @apply border-2 border-blue-600 text-blue-600 font-semibold rounded-2xl px-6 py-4 text-lg
+    min-h-[56px] active:bg-blue-50 transition-colors w-full flex items-center justify-center;
+}
+
+.card {
+  @apply bg-white rounded-2xl shadow-sm border border-gray-100 p-4;
+}
+
+/* Large text mode */
+.large-text body, .large-text {
+  font-size: 1.2em;
+}
+
+/* High contrast mode */
+.high-contrast {
+  --tw-text-opacity: 1;
+  color: #000;
+}
+.high-contrast .card {
+  border: 2px solid #000;
+}
