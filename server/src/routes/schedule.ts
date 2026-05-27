@@ -1,0 +1,217 @@
+import { Router, Response } from 'express';
+import { getDb } from '../db/schema';
+import { authenticate, AuthRequest } from '../middleware/auth';
+import { getMissedDoseAdvice } from '../services/missedDoseAdvice';
+
+const router = Router();
+router.use(authenticate);
+
+function getTodayDateStr(): string {
+  return new Date().toISOString().split('T')[0];
+}
+
+function getCurrentDayOfWeek(): number {
+  const day = new Date().getDay();
+  return day === 0 ? 7 : day;
+}
+
+router.get('/today', (req: AuthRequest, res: Response): void => {
+  const db = getDb();
+  const today = getTodayDateStr();
+  const dayOfWeek = getCurrentDayOfWeek();
+
+  const scheduleItems = db.prepare(`
+    SELECT
+      s.id as schedule_id,
+      m.id as medication_id,
+      m.name as medication_name,
+      m.dosage,
+      m.form,
+      m.color,
+      m.instructions,
+      s.time_of_day,
+      s.with_food,
+      dl.id as dose_log_id,
+      COALESCE(dl.status, 'pending') as status,
+      dl.taken_time
+    FROM schedules s
+    JOIN medications m ON m.id = s.medication_id
+    LEFT JOIN dose_log dl ON dl.schedule_id = s.id
+      AND DATE(dl.scheduled_time) = ?
+    WHERE m.user_id = ?
+      AND m.is_active = 1
+      AND s.is_active = 1
+      AND (m.end_date IS NULL OR m.end_date >= ?)
+      AND m.start_date <= ?
+    HAVING (instr(',' || s.days_of_week || ',', ',' || ? || ',') > 0)
+    ORDER BY s.time_of_day
+  `).all(today, req.userId, today, today, dayOfWeek);
+
+  res.json(scheduleItems);
+});
+
+router.get('/upcoming', (req: AuthRequest, res: Response): void => {
+  const db = getDb();
+  const now = new Date();
+  const nowStr = now.toISOString();
+  const in24h = new Date(now.getTime() + 24 * 60 * 60 * 1000).toISOString();
+
+  const items = db.prepare(`
+    SELECT
+      s.id as schedule_id,
+      m.id as medication_id,
+      m.name as medication_name,
+      m.dosage,
+      m.form,
+      m.color,
+      s.time_of_day,
+      s.with_food
+    FROM schedules s
+    JOIN medications m ON m.id = s.medication_id
+    WHERE m.user_id = ?
+      AND m.is_active = 1
+      AND s.is_active = 1
+    ORDER BY s.time_of_day
+    LIMIT 20
+  `).all(req.userId);
+
+  res.json({ items, from: nowStr, to: in24h });
+});
+
+router.post('/dose/:id/take', async (req: AuthRequest, res: Response): Promise<void> => {
+  const db = getDb();
+  const doseLog = db.prepare(`
+    SELECT dl.*, m.user_id, m.name as medication_name, m.dosage
+    FROM dose_log dl
+    JOIN medications m ON m.id = dl.medication_id
+    WHERE dl.id = ? AND m.user_id = ?
+  `).get(req.params.id, req.userId) as {
+    id: number; medication_id: number; scheduled_time: string;
+    status: string; user_id: number; medication_name: string; dosage: string;
+  } | undefined;
+
+  if (!doseLog) {
+    res.status(404).json({ error: 'Dose log not found' });
+    return;
+  }
+
+  // Overdose prevention: check if same medication taken in last 2 hours
+  const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
+  const recentDose = db.prepare(`
+    SELECT id FROM dose_log
+    WHERE medication_id = ? AND status = 'taken' AND taken_time > ?
+  `).get(doseLog.medication_id, twoHoursAgo);
+
+  if (recentDose) {
+    res.status(409).json({
+      error: 'overdose_warning',
+      message: `You already logged ${doseLog.medication_name} as taken within the last 2 hours. Taking again may be dangerous.`,
+      requiresConfirmation: true,
+    });
+    return;
+  }
+
+  db.prepare(
+    "UPDATE dose_log SET status = 'taken', taken_time = CURRENT_TIMESTAMP WHERE id = ?"
+  ).run(req.params.id);
+
+  res.json({ success: true, takenAt: new Date().toISOString() });
+});
+
+router.post('/dose/:id/take/confirm', (req: AuthRequest, res: Response): void => {
+  const db = getDb();
+  const doseLog = db.prepare(`
+    SELECT dl.*, m.user_id FROM dose_log dl
+    JOIN medications m ON m.id = dl.medication_id
+    WHERE dl.id = ? AND m.user_id = ?
+  `).get(req.params.id, req.userId) as { id: number; user_id: number } | undefined;
+
+  if (!doseLog) {
+    res.status(404).json({ error: 'Dose log not found' });
+    return;
+  }
+
+  db.prepare(
+    "UPDATE dose_log SET status = 'taken', taken_time = CURRENT_TIMESTAMP WHERE id = ?"
+  ).run(req.params.id);
+
+  res.json({ success: true, takenAt: new Date().toISOString(), confirmedOverride: true });
+});
+
+router.post('/dose/:id/skip', async (req: AuthRequest, res: Response): Promise<void> => {
+  const db = getDb();
+  const doseLog = db.prepare(`
+    SELECT dl.*, m.user_id, m.name as medication_name, m.dosage, dl.scheduled_time
+    FROM dose_log dl
+    JOIN medications m ON m.id = dl.medication_id
+    WHERE dl.id = ? AND m.user_id = ?
+  `).get(req.params.id, req.userId) as {
+    id: number; user_id: number; medication_name: string;
+    dosage: string; scheduled_time: string;
+  } | undefined;
+
+  if (!doseLog) {
+    res.status(404).json({ error: 'Dose log not found' });
+    return;
+  }
+
+  const { reason } = req.body;
+  db.prepare(
+    "UPDATE dose_log SET status = 'skipped', notes = ? WHERE id = ?"
+  ).run(reason || null, req.params.id);
+
+  const scheduledTime = new Date(doseLog.scheduled_time).toLocaleTimeString();
+  const currentTime = new Date().toLocaleTimeString();
+  const advice = await getMissedDoseAdvice(doseLog.medication_name, scheduledTime, currentTime);
+
+  res.json({ success: true, advice });
+});
+
+router.get('/history', (req: AuthRequest, res: Response): void => {
+  const db = getDb();
+  const days = parseInt(String(req.query.days || '30'));
+  const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+
+  const history = db.prepare(`
+    SELECT dl.*, m.name as medication_name, m.dosage
+    FROM dose_log dl
+    JOIN medications m ON m.id = dl.medication_id
+    WHERE m.user_id = ? AND dl.scheduled_time >= ?
+    ORDER BY dl.scheduled_time DESC
+  `).all(req.userId, since);
+
+  res.json(history);
+});
+
+// Create dose log entries for today's schedule (called by cron or on schedule view)
+router.post('/generate-today', (req: AuthRequest, res: Response): void => {
+  const db = getDb();
+  const today = getTodayDateStr();
+  const dayOfWeek = getCurrentDayOfWeek();
+
+  const schedules = db.prepare(`
+    SELECT s.id, s.medication_id, s.time_of_day
+    FROM schedules s
+    JOIN medications m ON m.id = s.medication_id
+    WHERE m.user_id = ? AND m.is_active = 1 AND s.is_active = 1
+      AND (m.end_date IS NULL OR m.end_date >= ?)
+      AND m.start_date <= ?
+    HAVING (instr(',' || s.days_of_week || ',', ',' || ? || ',') > 0)
+  `).all(req.userId, today, today, dayOfWeek) as Array<{ id: number; medication_id: number; time_of_day: string }>;
+
+  const insert = db.prepare(`
+    INSERT OR IGNORE INTO dose_log (medication_id, schedule_id, scheduled_time)
+    VALUES (?, ?, ?)
+  `);
+
+  let created = 0;
+  for (const s of schedules) {
+    const scheduledTime = `${today}T${s.time_of_day}:00`;
+    const result = insert.run(s.medication_id, s.id, scheduledTime);
+    if (result.changes > 0) created++;
+  }
+
+  res.json({ created });
+});
+
+export default router;

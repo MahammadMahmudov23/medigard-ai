@@ -1,0 +1,50 @@
+import express from 'express';
+import cors from 'cors';
+import path from 'path';
+import { getDb } from './db/schema';
+import authRouter from './routes/auth';
+import medicationsRouter from './routes/medications';
+import scheduleRouter from './routes/schedule';
+import interactionsRouter from './routes/interactions';
+import prescriptionsRouter from './routes/prescriptions';
+import analyticsRouter from './routes/analytics';
+import notificationsRouter from './routes/notifications';
+import { startReminderCron } from './services/reminderCron';
+
+const app = express();
+const PORT = process.env.PORT || 3001;
+
+app.use(cors({
+  origin: process.env.CLIENT_URL || 'http://localhost:5173',
+  credentials: true,
+}));
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+
+// Initialize DB
+getDb();
+
+app.use('/api/auth', authRouter);
+app.use('/api/medications', medicationsRouter);
+app.use('/api/schedule', scheduleRouter);
+app.use('/api/interactions', interactionsRouter);
+app.use('/api/prescriptions', prescriptionsRouter);
+app.use('/api/analytics', analyticsRouter);
+app.use('/api/notifications', notificationsRouter);
+
+app.get('/api/health', (_req, res) => {
+  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+});
+
+app.use((err: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  console.error(err.stack);
+  res.status(500).json({ error: 'Internal server error' });
+});
+
+app.listen(PORT, () => {
+  console.log(`MediGuard API running on port ${PORT}`);
+  startReminderCron();
+});
+
+export default app;
