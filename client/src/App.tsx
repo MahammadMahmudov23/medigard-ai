@@ -5,6 +5,7 @@ import { Toaster } from 'react-hot-toast';
 import { useAuthStore } from './store/authStore';
 import { BottomNav } from './components/BottomNav';
 import { LeylaBubble } from './components/Leyla/LeylaBubble';
+import { InstallPrompt } from './components/InstallPrompt';
 import { useNotifications } from './hooks/useNotifications';
 import { useAccessibility } from './hooks/useAccessibility';
 
@@ -60,6 +61,7 @@ function AuthenticatedApp() {
       </Suspense>
       <BottomNav />
       <LeylaBubble />
+      <InstallPrompt />
     </>
   );
 }

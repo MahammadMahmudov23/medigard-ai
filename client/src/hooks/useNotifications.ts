@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { notificationsApi } from '../services/api';
 
 const VAPID_PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY
-  || 'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U';
+  || 'BIoT6afYb4uKe6yWfXZwI-ezaCgEZZtfBeteeNi2V-zSeMqgnBG1IMrADTUm6wpydiKbg0iLholfhXgzhjhiE5g';
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
   const padding = '='.repeat((4 - base64String.length % 4) % 4);
@@ -17,7 +17,8 @@ export function useNotifications(enabled: boolean) {
 
     async function setup() {
       try {
-        const reg = await navigator.serviceWorker.register('/sw.js');
+        // SW already registered in main.tsx — just wait for it to be ready
+        const reg = await navigator.serviceWorker.ready;
         const permission = await Notification.requestPermission();
         if (permission !== 'granted') return;
 
