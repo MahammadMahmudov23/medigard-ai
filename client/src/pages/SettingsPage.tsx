@@ -4,13 +4,14 @@ import { useMutation } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import {
-  User, Bell, Eye, Globe, Shield, Info, Bot,
+  User, Bell, Eye, Globe, Shield, Info, Bot, BookOpen,
   LogOut, ChevronRight, ChevronDown, ArrowLeft, Trash2,
 } from 'lucide-react';
 import { authApi } from '../services/api';
 import { useAuthStore } from '../store/authStore';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { PINPad } from '../components/PINPad';
+import { HowItWorks } from '../components/HowItWorks';
 import toast from 'react-hot-toast';
 
 function Toggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
@@ -127,6 +128,7 @@ export function SettingsPage() {
   const [currentPin, setCurrentPin] = useState('');
   const [leylaEnabled, setLeylaEnabled] = useState(() => localStorage.getItem('leyla_enabled') !== 'false');
   const [leylaProactive, setLeylaProactive] = useState(() => localStorage.getItem('leyla_proactive') !== 'false');
+  const [showGuide, setShowGuide] = useState(false);
 
   const changePinMutation = useMutation({
     mutationFn: ({ current_pin, new_pin }: { current_pin: string; new_pin: string }) =>
@@ -320,6 +322,31 @@ export function SettingsPage() {
           </motion.button>
         </Section>
 
+        {/* Guide */}
+        <motion.button
+          whileTap={{ scale: 0.97 }}
+          onClick={() => setShowGuide(true)}
+          style={{
+            display: 'flex', alignItems: 'center', gap: 14,
+            background: 'var(--bg-surface)',
+            border: '1px solid var(--border-subtle)',
+            borderRadius: 18, padding: '16px 18px',
+            cursor: 'pointer', width: '100%', textAlign: 'left',
+          }}
+        >
+          <div style={{
+            width: 38, height: 38, borderRadius: 10,
+            background: 'rgba(124,106,247,0.15)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+          }}>
+            <BookOpen size={18} color="#9D8EF5" />
+          </div>
+          <span style={{ flex: 1, fontSize: 15, fontWeight: 600, color: 'var(--text-primary)' }}>
+            {t('settings.guide')}
+          </span>
+          <ChevronRight size={16} style={{ color: 'var(--text-tertiary)' }} />
+        </motion.button>
+
         {/* About */}
         <Section icon={Info} title={t('settings.about')} defaultOpen={false}>
           <div style={{ textAlign: 'center', padding: '8px 0' }}>
@@ -346,6 +373,10 @@ export function SettingsPage() {
           {t('settings.logout')}
         </motion.button>
       </div>
+
+      <AnimatePresence>
+        {showGuide && <HowItWorks onClose={() => setShowGuide(false)} />}
+      </AnimatePresence>
     </div>
   );
 }

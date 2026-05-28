@@ -26,7 +26,12 @@
     "inTime": "in {{time}}",
     "overdue": "Overdue",
     "doseIn": "Dose in",
-    "allDone": "All done for today!"
+    "allDone": "All done for today!",
+    "streak": "🔥 {{count}} day streak! Keep it up, {{name}}!",
+    "statToday": "today",
+    "statStreak": "streak",
+    "statWeek": "this week",
+    "guide": "How It Works"
   },
   "pill": {
     "take": "Take",
@@ -104,7 +109,10 @@
       "week": "Week",
       "month": "Month",
       "quarter": "Quarter"
-    }
+    },
+    "quote": "Every dose you take is an investment in your future self.",
+    "bestTime": "Best Time",
+    "weekAdherence": "This Week"
   },
   "scan": {
     "title": "Scan Prescription",
@@ -124,6 +132,7 @@
     "language": "Language",
     "security": "Security",
     "about": "About",
+    "guide": "How to use MediGuard",
     "logout": "Sign Out",
     "logoutConfirm": "Sign out of MediGuard?",
     "largeText": "Large Text",
@@ -131,6 +140,60 @@
     "pushEnabled": "Push Notifications",
     "reminderTime": "Reminder Time",
     "version": "Version"
+  },
+  "auth": {
+    "signIn": "Sign In",
+    "signUp": "Sign Up",
+    "welcomeBack": "Welcome back",
+    "createAccount": "Create account",
+    "namePlaceholder": "Enter your name",
+    "pinHint": "4-digit PIN",
+    "continue": "Continue",
+    "alreadyHave": "Already have an account?",
+    "newHere": "New here?",
+    "wrongPin": "Wrong name or PIN — try again",
+    "dobLabel": "Date of Birth",
+    "dobHint": "Optional — shown in emergency info",
+    "emergencyLabel": "Emergency Contact",
+    "emergencyHint": "Optional — for emergencies",
+    "skip": "Skip",
+    "createPin": "Create PIN",
+    "confirmPin": "Confirm PIN",
+    "pinMismatch": "PINs don't match — try again",
+    "registering": "Creating account...",
+    "welcome": "Welcome to MediGuard AI!"
+  },
+  "onboarding": {
+    "skip": "Skip",
+    "next": "Next",
+    "getStarted": "Get Started →",
+    "slide1": {
+      "title": "Your Medications, Organized",
+      "subtitle": "Add all your pills in one place. We'll remind you exactly when to take them."
+    },
+    "slide2": {
+      "title": "Never Miss a Dose",
+      "subtitle": "Smart reminders adapt to your schedule. Track your streak and stay consistent."
+    },
+    "slide3": {
+      "title": "Meet Leyla, Your AI Nurse",
+      "subtitle": "Ask anything — find pharmacies in Baku, check drug interactions, get advice."
+    }
+  },
+  "guide": {
+    "title": "How It Works",
+    "section1": {
+      "title": "Adding Medications",
+      "body": "Tap + to add a medication. Enter the name, dosage, and when you take it. Or scan your prescription with the camera for automatic setup."
+    },
+    "section2": {
+      "title": "Taking Your Doses",
+      "body": "You'll get a notification before each dose. Open the app and tap 'Take Now' to log it. Swipe right on any medication card to quickly mark it as taken."
+    },
+    "section3": {
+      "title": "Ask Leyla",
+      "body": "Tap the Leyla bubble (bottom right) to chat with your AI nurse. Ask where to buy medications in Baku, check drug interactions, or get health tips."
+    }
   },
   "login": {
     "welcome": "Welcome back",

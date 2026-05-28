@@ -3,10 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { Plus, ChevronRight, Clock } from 'lucide-react';
+import { Plus, ChevronRight, Clock, HelpCircle } from 'lucide-react';
 import { scheduleApi, analyticsApi } from '../services/api';
 import { PillCard } from '../components/PillCard';
 import { AdherenceRing } from '../components/AdherenceRing';
+import { HowItWorks } from '../components/HowItWorks';
 import { useAuthStore } from '../store/authStore';
 import toast from 'react-hot-toast';
 
@@ -67,6 +68,7 @@ export function HomePage() {
   const queryClient = useQueryClient();
   const { t, i18n } = useTranslation();
   const [confirmDose, setConfirmDose] = useState<ScheduleItem | null>(null);
+  const [showGuide, setShowGuide] = useState(false);
 
   useEffect(() => {
     scheduleApi.generateToday().catch(() => {});
@@ -81,6 +83,16 @@ export function HomePage() {
   const { data: adherence } = useQuery({
     queryKey: ['adherence'],
     queryFn: () => analyticsApi.adherence(1).then(r => r.data),
+  });
+
+  const { data: streakData } = useQuery({
+    queryKey: ['streaks'],
+    queryFn: () => analyticsApi.streaks().then(r => r.data),
+  });
+
+  const { data: weekData } = useQuery({
+    queryKey: ['adherence-week'],
+    queryFn: () => analyticsApi.adherence(7).then(r => r.data),
   });
 
   const takeMutation = useMutation({
@@ -139,17 +151,86 @@ export function HomePage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
         style={{
-          background: 'linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-elevated) 100%)',
+          background: hour < 12
+            ? 'linear-gradient(160deg, #1a2235 0%, #1e2d4a 100%)'
+            : hour < 18
+              ? 'linear-gradient(160deg, #1a2235 0%, #1a3040 100%)'
+              : 'linear-gradient(160deg, #1a1a2e 0%, #16213e 100%)',
           borderBottom: '1px solid var(--border-subtle)',
           padding: '20px 24px 24px',
         }}
       >
-        <p style={{ color: 'var(--text-tertiary)', fontSize: 13, letterSpacing: '0.04em', textTransform: 'uppercase' }}>
-          {dateStr}
-        </p>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <p style={{ color: 'var(--text-tertiary)', fontSize: 13, letterSpacing: '0.04em', textTransform: 'uppercase' }}>
+            {dateStr}
+          </p>
+          <motion.button
+            whileTap={{ scale: 0.9 }}
+            onClick={() => setShowGuide(true)}
+            style={{
+              width: 34, height: 34, borderRadius: '50%',
+              background: 'rgba(255,255,255,0.08)',
+              border: '1px solid rgba(255,255,255,0.12)',
+              cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
+              color: 'var(--text-tertiary)',
+            }}
+          >
+            <HelpCircle size={16} />
+          </motion.button>
+        </div>
         <h1 style={{ fontFamily: 'Outfit, sans-serif', fontSize: 26, fontWeight: 700, marginTop: 4, color: 'var(--text-primary)' }}>
           {t(`greeting.${greetingKey}`)}, {user?.name?.split(' ')[0]}
         </h1>
+
+        {/* Streak banner */}
+        {streakData?.current_streak > 0 && (
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.2 }}
+            style={{
+              marginTop: 12,
+              background: 'linear-gradient(135deg, rgba(255,107,53,0.18), rgba(245,158,11,0.12))',
+              border: '1px solid rgba(255,107,53,0.3)',
+              borderRadius: 12,
+              padding: '8px 14px',
+              display: 'flex', alignItems: 'center', gap: 8,
+            }}
+          >
+            <span style={{ fontSize: 18 }}>🔥</span>
+            <span style={{ fontSize: 13, fontWeight: 600, color: '#FF8C42' }}>
+              {t('home.streak', { count: streakData.current_streak, name: user?.name?.split(' ')[0] })}
+            </span>
+          </motion.div>
+        )}
+
+        {/* Stat pills */}
+        <div style={{ display: 'flex', gap: 8, marginTop: 16, flexWrap: 'wrap' }}>
+          {[
+            { label: t('home.statToday'), value: `${adherencePct}%`, color: 'var(--accent-primary)' },
+            { label: t('home.statStreak'), value: `${streakData?.current_streak ?? 0}d`, color: '#FF8C42' },
+            { label: t('home.statWeek'), value: `${weekData?.overall_rate ?? 0}%`, color: 'var(--accent-mint)' },
+          ].map(({ label, value, color }) => (
+            <motion.div
+              key={label}
+              initial={{ opacity: 0, scale: 0.85 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.25 }}
+              style={{
+                background: 'rgba(255,255,255,0.06)',
+                border: '1px solid rgba(255,255,255,0.10)',
+                borderRadius: 20,
+                padding: '6px 14px',
+                display: 'flex', alignItems: 'center', gap: 6,
+              }}
+            >
+              <span style={{ fontSize: 14, fontWeight: 700, color, fontFamily: 'DM Mono, monospace' }}>
+                {value}
+              </span>
+              <span style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>{label}</span>
+            </motion.div>
+          ))}
+        </div>
 
         {/* Next dose countdown card */}
         <AnimatePresence>
@@ -378,6 +459,11 @@ export function HomePage() {
             </motion.div>
           </>
         )}
+      </AnimatePresence>
+
+      {/* How It Works modal */}
+      <AnimatePresence>
+        {showGuide && <HowItWorks onClose={() => setShowGuide(false)} />}
       </AnimatePresence>
 
       {/* All done state */}

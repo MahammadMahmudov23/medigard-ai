@@ -26,7 +26,12 @@
     "inTime": "{{time}} sonra",
     "overdue": "Gecikib",
     "doseIn": "Doz:",
-    "allDone": "Bu gün üçün hamısı hazırdır!"
+    "allDone": "Bu gün üçün hamısı hazırdır!",
+    "streak": "🔥 {{count}} günlük ardıcıllıq! Davam et, {{name}}!",
+    "statToday": "bu gün",
+    "statStreak": "ardıcıllıq",
+    "statWeek": "bu həftə",
+    "guide": "Necə istifadə etməli"
   },
   "pill": {
     "take": "Qəbul et",
@@ -104,7 +109,10 @@
       "week": "Həftə",
       "month": "Ay",
       "quarter": "Rüb"
-    }
+    },
+    "quote": "Qəbul etdiyiniz hər doz gələcəyinizə investisiyadır.",
+    "bestTime": "Ən yaxşı vaxt",
+    "weekAdherence": "Bu həftə"
   },
   "scan": {
     "title": "Resepti Skan et",
@@ -124,6 +132,7 @@
     "language": "Dil",
     "security": "Təhlükəsizlik",
     "about": "Haqqında",
+    "guide": "MediGuard-dan necə istifadə etməli",
     "logout": "Çıxış",
     "logoutConfirm": "MediGuard-dan çıxılsın?",
     "largeText": "Böyük Mətn",
@@ -131,6 +140,60 @@
     "pushEnabled": "Push Bildirişlər",
     "reminderTime": "Xatırlatma Vaxtı",
     "version": "Versiya"
+  },
+  "auth": {
+    "signIn": "Daxil ol",
+    "signUp": "Qeydiyyat",
+    "welcomeBack": "Xoş gəldiniz",
+    "createAccount": "Hesab yarat",
+    "namePlaceholder": "Adınızı daxil edin",
+    "pinHint": "4 rəqəmli PIN",
+    "continue": "Davam et",
+    "alreadyHave": "Hesabınız var?",
+    "newHere": "İlk dəfəsiniz?",
+    "wrongPin": "Yanlış ad və ya PIN — yenidən cəhd edin",
+    "dobLabel": "Doğum tarixi",
+    "dobHint": "İstəyə bağlı — təcili məlumatlarda göstərilir",
+    "emergencyLabel": "Təcili əlaqə",
+    "emergencyHint": "İstəyə bağlı — təcili hallarda",
+    "skip": "Keç",
+    "createPin": "PIN yarat",
+    "confirmPin": "PINi təsdiqlə",
+    "pinMismatch": "PIN-lər uyğun gəlmir — yenidən cəhd edin",
+    "registering": "Hesab yaradılır...",
+    "welcome": "MediGuard AI-a xoş gəldiniz!"
+  },
+  "onboarding": {
+    "skip": "Keç",
+    "next": "İrəli",
+    "getStarted": "Başla →",
+    "slide1": {
+      "title": "Dərmanlarınız nizamda",
+      "subtitle": "Bütün həblərinizi bir yerə əlavə edin. Vaxtında xatırladacağıq."
+    },
+    "slide2": {
+      "title": "Heç bir dozu buraxmayın",
+      "subtitle": "Ağıllı xatırlatmalar cədvəlinizə uyğunlaşır. Ardıcıllığınızı izləyin."
+    },
+    "slide3": {
+      "title": "Leyla ilə tanış olun — AI tibb bacınız",
+      "subtitle": "İstənilən şey soruşun — Bakıda apteklər tapın, dərman qarşılıqlı təsirini yoxlayın."
+    }
+  },
+  "guide": {
+    "title": "Necə istifadə etməli",
+    "section1": {
+      "title": "Dərman əlavə etmək",
+      "body": "Dərman əlavə etmək üçün + düyməsinə toxunun. Ad, dozaj və qəbul vaxtını daxil edin. Və ya avtomatik qurulum üçün reseptinizi kamera ilə skan edin."
+    },
+    "section2": {
+      "title": "Dozları qəbul etmək",
+      "body": "Hər dozdan əvvəl bildiriş alacaqsınız. Proqramı açın və qeyd etmək üçün 'İndi qəbul et' düyməsinə toxunun. Sürətli qeyd üçün dərman kartını sağa sürüşdürün."
+    },
+    "section3": {
+      "title": "Leylaya soruşun",
+      "body": "AI tibb bacısı ilə söhbət etmək üçün Leyla baloncuğuna (sağ alt) toxunun. Bakıda dərman almaq yerini soruşun, qarşılıqlı təsiri yoxlayın və ya sağlamlıq məsləhəti alın."
+    }
   },
   "login": {
     "welcome": "Xoş gəldiniz",

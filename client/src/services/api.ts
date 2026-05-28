@@ -21,13 +21,14 @@ api.interceptors.response.use(
     if (err.response?.status === 401) {
       localStorage.removeItem('medigard_token');
       localStorage.removeItem('medigard_user');
-      window.location.href = '/setup';
+      window.location.href = '/login';
     }
     return Promise.reject(err);
   }
 );
 
 export const authApi = {
+  hasUsers: () => api.get('/auth/has-users'),
   register: (data: { name: string; pin: string; date_of_birth?: string; emergency_contact?: string }) =>
     api.post('/auth/register', data),
   login: (data: { name: string; pin: string }) => api.post('/auth/login', data),

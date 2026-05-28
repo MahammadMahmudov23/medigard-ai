@@ -9,8 +9,8 @@ import { useNotifications } from './hooks/useNotifications';
 import { useAccessibility } from './hooks/useAccessibility';
 
 const HomePage = lazy(() => import('./pages/HomePage').then(m => ({ default: m.HomePage })));
-const LoginPage = lazy(() => import('./pages/LoginPage').then(m => ({ default: m.LoginPage })));
-const SetupPage = lazy(() => import('./pages/SetupPage').then(m => ({ default: m.SetupPage })));
+const AuthPage = lazy(() => import('./pages/AuthPage').then(m => ({ default: m.AuthPage })));
+const OnboardingPage = lazy(() => import('./pages/OnboardingPage').then(m => ({ default: m.OnboardingPage })));
 const MedicationsPage = lazy(() => import('./pages/MedicationsPage').then(m => ({ default: m.MedicationsPage })));
 const AddMedicationPage = lazy(() => import('./pages/AddMedicationPage').then(m => ({ default: m.AddMedicationPage })));
 const InteractionsPage = lazy(() => import('./pages/InteractionsPage').then(m => ({ default: m.InteractionsPage })));
@@ -70,8 +70,9 @@ export default function App() {
       <BrowserRouter>
         <Suspense fallback={<PageLoader />}>
           <Routes>
-            <Route path="/setup" element={<SetupPage />} />
-            <Route path="/login" element={<LoginPage />} />
+            <Route path="/login" element={<AuthPage />} />
+            <Route path="/setup" element={<Navigate to="/login" replace />} />
+            <Route path="/onboarding" element={<OnboardingPage />} />
             <Route path="/*" element={<AuthenticatedApp />} />
           </Routes>
         </Suspense>

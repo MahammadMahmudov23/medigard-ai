@@ -5,6 +5,12 @@ import { authenticate, signToken, AuthRequest } from '../middleware/auth';
 
 const router = Router();
 
+router.get('/has-users', (req: Request, res: Response): void => {
+  const db = getDb();
+  const row = db.prepare('SELECT COUNT(*) as count FROM users').get() as { count: number };
+  res.json({ hasUsers: row.count > 0 });
+});
+
 router.post('/register', async (req: Request, res: Response): Promise<void> => {
   const { name, pin, date_of_birth, emergency_contact } = req.body;
 

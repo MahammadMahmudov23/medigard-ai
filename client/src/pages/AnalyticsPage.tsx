@@ -197,6 +197,24 @@ export function AnalyticsPage() {
           </motion.div>
         ) : (
           <>
+            {/* Motivational quote */}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              style={{
+                background: 'linear-gradient(135deg, rgba(124,106,247,0.18), rgba(52,211,153,0.12))',
+                border: '1px solid rgba(124,106,247,0.25)',
+                borderRadius: 18,
+                padding: '16px 18px',
+                display: 'flex', alignItems: 'flex-start', gap: 12,
+              }}
+            >
+              <span style={{ fontSize: 22, flexShrink: 0, marginTop: 1 }}>💡</span>
+              <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6, fontStyle: 'italic' }}>
+                "{t('analytics.quote')}"
+              </p>
+            </motion.div>
+
             {/* Stat grid */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
               {stats.map(({ icon: Icon, label, value, color }, i) => (

@@ -157,6 +157,48 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Outfit', sans-serif; color: var(--text-pr
   100% { top: 90%; opacity: 0; }
 }
 
+/* App-wide phone-frame layout */
+#root {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100svh;
+  position: relative;
+}
+
+@media (min-width: 768px) {
+  body {
+    background: linear-gradient(135deg, #06080f 0%, #0d1221 50%, #060b14 100%);
+  }
+
+  #root {
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.06), 0 32px 80px rgba(0,0,0,0.7);
+    border-radius: 0;
+    overflow: hidden;
+  }
+}
+
+/* Safe-area insets */
+.safe-bottom {
+  padding-bottom: max(16px, env(safe-area-inset-bottom, 16px));
+}
+
+/* Fluid typography */
+h1 { font-size: clamp(22px, 5vw, 28px); }
+h2 { font-size: clamp(18px, 4vw, 24px); }
+
+/* Accessibility: large text */
+.large-text { font-size: 18px !important; }
+.large-text h1 { font-size: clamp(26px, 6vw, 34px); }
+.large-text h2 { font-size: clamp(22px, 5vw, 28px); }
+
+/* Accessibility: high contrast */
+.high-contrast {
+  --text-primary: #FFFFFF;
+  --text-secondary: #D0D8F0;
+  --text-tertiary: #8899CC;
+  --border-subtle: rgba(255,255,255,0.2);
+}
+
 /* Stroke draw animation */
 @keyframes strokeDraw {
   from { stroke-dashoffset: var(--stroke-length, 1000); }
