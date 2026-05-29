@@ -231,12 +231,14 @@ router.get('/history', (req: AuthRequest, res: Response): void => {
   res.json(history);
 });
 
-// Create dose log entries for today's schedule (called by cron or on schedule view)
+// Create dose log entries for today's schedule
 router.post('/generate-today', (req: AuthRequest, res: Response): void => {
   const db = getDb();
-  const today = getTodayDateStr();
-  const dayOfWeek = getCurrentDayOfWeek();
+  const today = getBakuDateStr();
+  const dayOfWeek = getBakuDayOfWeek();
 
+  // Fixed: WHERE per-row filter instead of HAVING (SQLite HAVING without GROUP BY
+  // evaluates once for the whole result, not per row)
   const schedules = db.prepare(`
     SELECT s.id, s.medication_id, s.time_of_day
     FROM schedules s
@@ -244,22 +246,60 @@ router.post('/generate-today', (req: AuthRequest, res: Response): void => {
     WHERE m.user_id = ? AND m.is_active = 1 AND s.is_active = 1
       AND (m.end_date IS NULL OR m.end_date >= ?)
       AND m.start_date <= ?
-    HAVING (instr(',' || s.days_of_week || ',', ',' || ? || ',') > 0)
+      AND (instr(',' || s.days_of_week || ',', ',' || ? || ',') > 0)
   `).all(req.userId, today, today, dayOfWeek) as Array<{ id: number; medication_id: number; time_of_day: string }>;
 
-  const insert = db.prepare(`
-    INSERT OR IGNORE INTO dose_log (medication_id, schedule_id, scheduled_time)
-    VALUES (?, ?, ?)
+  const insertDose = db.prepare(`
+    INSERT INTO dose_log (medication_id, schedule_id, scheduled_time, status)
+    SELECT ?, ?, ?, 'pending'
+    WHERE NOT EXISTS (
+      SELECT 1 FROM dose_log WHERE schedule_id = ? AND DATE(scheduled_time) = ?
+    )
   `);
 
   let created = 0;
   for (const s of schedules) {
     const scheduledTime = `${today}T${s.time_of_day}:00`;
-    const result = insert.run(s.medication_id, s.id, scheduledTime);
+    const result = insertDose.run(s.medication_id, s.id, scheduledTime, s.id, today);
     if (result.changes > 0) created++;
   }
 
-  res.json({ created });
+  res.json({ created, today, dayOfWeek });
+});
+
+// Debug endpoint — returns raw schedule data for troubleshooting
+router.get('/debug', (req: AuthRequest, res: Response): void => {
+  const db = getDb();
+  const today = getBakuDateStr();
+  const dayOfWeek = getBakuDayOfWeek();
+
+  const medications = db.prepare(
+    'SELECT id, name, is_active, start_date, end_date FROM medications WHERE user_id = ?'
+  ).all(req.userId);
+
+  const schedules = db.prepare(`
+    SELECT s.*, m.name as med_name FROM schedules s
+    JOIN medications m ON m.id = s.medication_id
+    WHERE m.user_id = ?
+  `).all(req.userId);
+
+  const doseLogs = db.prepare(`
+    SELECT dl.*, m.name as med_name FROM dose_log dl
+    JOIN medications m ON m.id = dl.medication_id
+    WHERE m.user_id = ? AND DATE(dl.scheduled_time) >= date('now', '-3 days')
+    ORDER BY dl.scheduled_time DESC LIMIT 50
+  `).all(req.userId);
+
+  console.log('[DEBUG SCHEDULE] userId:', req.userId, 'today:', today, 'dow:', dayOfWeek);
+
+  res.json({
+    serverTime: new Date().toISOString(),
+    bakuToday: today,
+    bakuDayOfWeek: dayOfWeek,
+    medications,
+    schedules,
+    recentDoseLogs: doseLogs,
+  });
 });
 
 export default router;

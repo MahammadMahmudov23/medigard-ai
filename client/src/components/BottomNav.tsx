@@ -25,11 +25,12 @@ export function BottomNav() {
         maxWidth: 480,
         margin: '0 auto',
         zIndex: 50,
-        background: 'rgba(10,14,26,0.85)',
+        background: 'rgba(10,14,26,0.92)',
         backdropFilter: 'blur(24px)',
         WebkitBackdropFilter: 'blur(24px)',
         borderTop: '1px solid var(--border-subtle)',
-        paddingBottom: 'env(safe-area-inset-bottom, 0)',
+        // Home indicator (Dynamic Island bottom safe area)
+        paddingBottom: 'env(safe-area-inset-bottom, 0px)',
       }}
     >
       <div style={{ display: 'flex', height: 64 }}>

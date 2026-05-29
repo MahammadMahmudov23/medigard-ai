@@ -43,6 +43,8 @@ function initializeSchema(db: Database.Database): void {
       end_date TEXT,
       is_active INTEGER DEFAULT 1,
       image_url TEXT,
+      current_quantity INTEGER,
+      refill_quantity INTEGER,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
 

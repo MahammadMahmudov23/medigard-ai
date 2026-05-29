@@ -37,45 +37,58 @@ router.get('/', (req: AuthRequest, res: Response): void => {
 router.post('/', (req: AuthRequest, res: Response): void => {
   const { name, generic_name, dosage, form, color, shape, instructions, start_date, end_date, schedules, current_quantity, refill_quantity } = req.body;
 
+  console.log('[POST /medications] body:', JSON.stringify({ name, dosage, form, start_date, scheduleCount: schedules?.length }));
+
   if (!name || !dosage || !form || !start_date) {
     res.status(400).json({ error: 'name, dosage, form, and start_date are required' });
     return;
   }
 
-  const db = getDb();
-  const insertMed = db.prepare(`
-    INSERT INTO medications (user_id, name, generic_name, dosage, form, color, shape, instructions, start_date, end_date, current_quantity, refill_quantity)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `);
+  try {
+    const db = getDb();
+    const insertMed = db.prepare(`
+      INSERT INTO medications (user_id, name, generic_name, dosage, form, color, shape, instructions, start_date, end_date, current_quantity, refill_quantity)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `);
 
-  const insertSchedule = db.prepare(`
-    INSERT INTO schedules (medication_id, time_of_day, days_of_week, with_food)
-    VALUES (?, ?, ?, ?)
-  `);
+    const insertSchedule = db.prepare(`
+      INSERT INTO schedules (medication_id, time_of_day, days_of_week, with_food)
+      VALUES (?, ?, ?, ?)
+    `);
 
-  const transaction = db.transaction(() => {
-    const medResult = insertMed.run(
-      req.userId, name, generic_name || null, dosage, form,
-      color || null, shape || null, instructions || null,
-      start_date, end_date || null,
-      current_quantity != null ? Number(current_quantity) : null,
-      refill_quantity != null ? Number(refill_quantity) : null
-    );
-    const medId = medResult.lastInsertRowid;
+    const transaction = db.transaction(() => {
+      const medResult = insertMed.run(
+        req.userId, name, generic_name || null, dosage, form,
+        color || null, shape || null, instructions || null,
+        start_date, end_date || null,
+        current_quantity != null ? Number(current_quantity) : null,
+        refill_quantity != null ? Number(refill_quantity) : null
+      );
+      const medId = medResult.lastInsertRowid;
 
-    const scheduleIds: number[] = [];
-    if (Array.isArray(schedules)) {
-      for (const s of schedules) {
-        const sr = insertSchedule.run(medId, s.time_of_day, s.days_of_week || '1,2,3,4,5,6,7', s.with_food ? 1 : 0);
-        scheduleIds.push(sr.lastInsertRowid as number);
+      const scheduleIds: number[] = [];
+      if (Array.isArray(schedules)) {
+        for (const s of schedules) {
+          // Normalize days_of_week: accept both array and comma-string
+          const daysStr = Array.isArray(s.days_of_week)
+            ? s.days_of_week.join(',')
+            : (s.days_of_week || '1,2,3,4,5,6,7');
+          const sr = insertSchedule.run(medId, s.time_of_day, daysStr, s.with_food ? 1 : 0);
+          scheduleIds.push(sr.lastInsertRowid as number);
+        }
       }
-    }
-    return { medId, scheduleIds };
-  });
+      return { medId, scheduleIds };
+    });
 
-  const { medId } = transaction();
-  const med = db.prepare('SELECT * FROM medications WHERE id = ?').get(medId);
-  res.status(201).json(med);
+    const { medId } = transaction();
+    console.log('[POST /medications] created id:', medId);
+    const med = db.prepare('SELECT * FROM medications WHERE id = ?').get(medId);
+    res.status(201).json(med);
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err);
+    console.error('[POST /medications] DB error:', msg);
+    res.status(500).json({ error: msg });
+  }
 });
 
 router.put('/:id', (req: AuthRequest, res: Response): void => {

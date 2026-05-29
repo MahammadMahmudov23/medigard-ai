@@ -63,7 +63,12 @@ export function AddMedicationPage() {
       toast.success('Medication added!');
       navigate('/medications');
     },
-    onError: () => toast.error('Failed to add medication'),
+    onError: (err: unknown) => {
+      const e = err as { response?: { data?: { error?: string } }; message?: string };
+      const msg = e?.response?.data?.error || e?.message || 'Failed to add medication';
+      console.error('[AddMedication] error:', msg, e?.response?.data);
+      toast.error(msg);
+    },
   });
 
   function filterSuggestions(val: string) {

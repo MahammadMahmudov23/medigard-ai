@@ -124,7 +124,7 @@ function MessageBubble({ msg, isStreaming }: { msg: Message; isStreaming?: boole
         </div>
       )}
 
-      <div style={{ maxWidth: '78%' }}>
+      <div style={{ maxWidth: 'calc(100% - 48px)', minWidth: 0 }}>
         <div style={{
           padding: '10px 14px',
           borderRadius: isLeyla ? '18px 18px 18px 4px' : '18px 18px 4px 18px',
@@ -289,13 +289,17 @@ export function LeylaChat({ onClose }: LeylaChatProps) {
         display: 'flex', flexDirection: 'column',
         background: 'var(--bg-base)',
         maxWidth: 480, margin: '0 auto',
+        overflow: 'hidden', // prevent any child from leaking
       }}
     >
-      {/* ── Header ── */}
+      {/* ── Header — padded for Dynamic Island ── */}
       <div style={{
         background: 'linear-gradient(160deg, #1a2235 0%, #0d1525 100%)',
         borderBottom: '1px solid var(--border-subtle)',
-        padding: '16px 16px 20px',
+        paddingTop: 'max(16px, env(safe-area-inset-top, 16px))',
+        paddingLeft: 'max(16px, env(safe-area-inset-left, 16px))',
+        paddingRight: 'max(16px, env(safe-area-inset-right, 16px))',
+        paddingBottom: 20,
         flexShrink: 0,
       }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
@@ -357,7 +361,15 @@ export function LeylaChat({ onClose }: LeylaChatProps) {
       </div>
 
       {/* ── Messages ── */}
-      <div style={{ flex: 1, overflowY: 'auto', padding: '16px 14px', display: 'flex', flexDirection: 'column' }}>
+      <div style={{
+        flex: 1,
+        overflowY: 'auto',
+        overflowX: 'hidden', // no horizontal scroll inside chat
+        WebkitOverflowScrolling: 'touch',
+        overscrollBehaviorY: 'contain',
+        padding: '16px 14px',
+        display: 'flex', flexDirection: 'column',
+      }}>
         {messages.map(msg => (
           <MessageBubble
             key={msg.id}
@@ -386,14 +398,17 @@ export function LeylaChat({ onClose }: LeylaChatProps) {
         <div ref={bottomRef} />
       </div>
 
-      {/* ── Quick replies ── */}
+      {/* ── Quick replies — horizontal scroll, no vertical overflow ── */}
       <div style={{
         padding: '8px 14px',
         borderTop: '1px solid var(--border-subtle)',
         overflowX: 'auto',
+        overflowY: 'hidden',
+        WebkitOverflowScrolling: 'touch',
         flexShrink: 0,
+        scrollbarWidth: 'none',
       }}>
-        <div style={{ display: 'flex', gap: 8, width: 'max-content' }}>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'nowrap' }}>
           {QUICK_REPLIES.map(({ emoji, label, query }) => (
             <motion.button
               key={label}
@@ -418,14 +433,17 @@ export function LeylaChat({ onClose }: LeylaChatProps) {
         </div>
       </div>
 
-      {/* ── Input bar ── */}
+      {/* ── Input bar — above home indicator ── */}
       <div style={{
         padding: '10px 12px',
-        paddingBottom: 'calc(10px + env(safe-area-inset-bottom, 0px))',
+        paddingBottom: 'max(10px, calc(env(safe-area-inset-bottom, 0px) + 10px))',
+        paddingLeft: 'max(12px, env(safe-area-inset-left, 12px))',
+        paddingRight: 'max(12px, env(safe-area-inset-right, 12px))',
         borderTop: '1px solid var(--border-subtle)',
         display: 'flex', alignItems: 'center', gap: 8,
         background: 'var(--bg-surface)',
         flexShrink: 0,
+        boxSizing: 'border-box', width: '100%',
       }}>
         <input
           ref={inputRef}
@@ -438,7 +456,7 @@ export function LeylaChat({ onClose }: LeylaChatProps) {
             : 'Ask Leyla…'
           }
           className="input-field"
-          style={{ flex: 1, minHeight: 44, padding: '10px 14px', fontSize: 14 }}
+          style={{ flex: 1, minWidth: 0, minHeight: 44, padding: '10px 14px', fontSize: 14, boxSizing: 'border-box' }}
           disabled={isStreaming}
           autoComplete="off"
         />

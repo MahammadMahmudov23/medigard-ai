@@ -589,14 +589,14 @@ export function HomePage() {
         {showGuide && <HowItWorks onClose={() => setShowGuide(false)} />}
       </AnimatePresence>
 
-      {/* All done state */}
+      {/* All done floating banner — only when items exist AND all taken */}
       <AnimatePresence>
-        {total > 0 && taken === total && (
+        {!isLoading && total > 0 && taken === total && (
           <motion.div
             initial={{ opacity: 0, scale: 0.9, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             style={{
-              position: 'fixed', bottom: 90, left: 24, right: 24,
+              position: 'fixed', bottom: 'calc(90px + env(safe-area-inset-bottom, 0px))', left: 24, right: 24,
               maxWidth: 432, margin: '0 auto',
               background: 'linear-gradient(135deg, rgba(77,208,161,0.2), rgba(79,195,247,0.15))',
               border: '1px solid rgba(77,208,161,0.4)',
