@@ -207,7 +207,10 @@
     "pinMismatch": "PIN-коды не совпадают — попробуйте снова",
     "registering": "Создание аккаунта...",
     "welcome": "Добро пожаловать в Qayğı AI!",
-    "passwordPlaceholder": "Введите PIN / пароль"
+    "passwordPlaceholder": "Введите пароль",
+    "createPassword": "Создайте пароль",
+    "passwordHint": "Минимум 8 символов, заглавные и строчные буквы, цифра и спецсимвол",
+    "confirmPasswordPlaceholder": "Подтвердите пароль"
   },
   "onboarding": {
     "skip": "Пропустить",

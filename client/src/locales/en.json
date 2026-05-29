@@ -207,7 +207,10 @@
     "pinMismatch": "PINs don't match — try again",
     "registering": "Creating account...",
     "welcome": "Welcome to Qayğı AI!",
-    "passwordPlaceholder": "Enter your PIN / password"
+    "passwordPlaceholder": "Enter your password",
+    "createPassword": "Create a password",
+    "passwordHint": "Must be strong — at least 8 chars, mixed case, number and symbol",
+    "confirmPasswordPlaceholder": "Confirm your password"
   },
   "onboarding": {
     "skip": "Skip",

@@ -207,7 +207,10 @@
     "pinMismatch": "PIN-lər uyğun gəlmir — yenidən cəhd edin",
     "registering": "Hesab yaradılır...",
     "welcome": "Qayğı AI-a xoş gəldiniz!",
-    "passwordPlaceholder": "PIN / şifrənizi daxil edin"
+    "passwordPlaceholder": "Şifrənizi daxil edin",
+    "createPassword": "Şifrə yaradın",
+    "passwordHint": "Minimum 8 simvol, böyük/kiçik hərf, rəqəm və xüsusi simvol",
+    "confirmPasswordPlaceholder": "Şifrəni təsdiqləyin"
   },
   "onboarding": {
     "skip": "Keç",

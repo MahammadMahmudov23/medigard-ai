@@ -3,16 +3,66 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, ArrowLeft, Eye, EyeOff } from 'lucide-react';
-import { PINPad } from '../components/PINPad';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { authApi } from '../services/api';
 import { useAuthStore } from '../store/authStore';
 import toast from 'react-hot-toast';
 
 type Tab = 'signin' | 'signup';
-type SignUpStep = 'name' | 'pin' | 'pin-confirm' | 'dob' | 'emergency';
+type SignUpStep = 'name' | 'password' | 'dob' | 'emergency';
 
-const SIGN_UP_STEPS: SignUpStep[] = ['name', 'pin', 'pin-confirm', 'dob', 'emergency'];
+const SIGN_UP_STEPS: SignUpStep[] = ['name', 'password', 'dob', 'emergency'];
+
+// ── Password strength indicator ───────────────────────────────────────────────
+const PW_CHECKS = [
+  { key: 'len',     label: 'At least 8 characters',      test: (p: string) => p.length >= 8 },
+  { key: 'upper',   label: 'Uppercase letter (A–Z)',      test: (p: string) => /[A-Z]/.test(p) },
+  { key: 'lower',   label: 'Lowercase letter (a–z)',      test: (p: string) => /[a-z]/.test(p) },
+  { key: 'digit',   label: 'Number (0–9)',                test: (p: string) => /[0-9]/.test(p) },
+  { key: 'special', label: 'Special character (!@#$%)',   test: (p: string) => /[!@#$%^&*]/.test(p) },
+];
+
+const STRENGTH_COLORS = ['#FF6B6B', '#FF6B6B', '#FFB74D', '#4FC3F7', '#34D399', '#34D399'];
+const STRENGTH_LABELS = ['', 'Weak', 'Weak', 'Fair', 'Good', 'Strong'];
+
+function PasswordStrength({ password }: { password: string }) {
+  const score = PW_CHECKS.filter(c => c.test(password)).length;
+  const color = STRENGTH_COLORS[score];
+
+  return (
+    <div style={{ marginTop: 10 }}>
+      <div style={{ display: 'flex', gap: 4, marginBottom: 8 }}>
+        {[1,2,3,4,5].map(i => (
+          <div key={i} style={{
+            flex: 1, height: 3, borderRadius: 2,
+            background: i <= score ? color : 'rgba(255,255,255,0.1)',
+            transition: 'background 0.3s',
+          }} />
+        ))}
+        {score > 0 && (
+          <span style={{ fontSize: 11, color, fontWeight: 600, whiteSpace: 'nowrap', marginLeft: 6, lineHeight: '3px', alignSelf: 'center' }}>
+            {STRENGTH_LABELS[score]}
+          </span>
+        )}
+      </div>
+      {PW_CHECKS.map(c => {
+        const pass = c.test(password);
+        return (
+          <div key={c.key} style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 4 }}>
+            <span style={{ fontSize: 12, color: pass ? '#34D399' : '#8B9CC4', lineHeight: 1 }}>
+              {pass ? '✓' : '○'}
+            </span>
+            <span style={{ fontSize: 12, color: pass ? '#34D399' : '#8B9CC4' }}>{c.label}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function isPasswordValid(p: string) {
+  return PW_CHECKS.every(c => c.test(p));
+}
 
 const slide = {
   initial: { opacity: 0, x: 24 },
@@ -42,13 +92,15 @@ export function AuthPage() {
   const [siShake, setSiShake] = useState(0);
   const pwRef = useRef<HTMLInputElement>(null);
 
-  // Keep the old siShowPin var unused but harmless — Sign Up still needs none of it
-  const siShowPin = false;
+  const siShowPin = false; // unused, kept to avoid rewriting JSX conditions
 
   // Sign-up state
   const [suStep, setSuStep] = useState<SignUpStep>('name');
   const [suName, setSuName] = useState('');
-  const [suPin, setSuPin] = useState('');
+  const [suPassword, setSuPassword] = useState('');
+  const [suPasswordConfirm, setSuPasswordConfirm] = useState('');
+  const [suShowPw, setSuShowPw] = useState(false);
+  const [suShowConfirm, setSuShowConfirm] = useState(false);
   const [suDob, setSuDob] = useState('');
   const [suEmergency, setSuEmergency] = useState('');
   const [suLoading, setSuLoading] = useState(false);
@@ -82,7 +134,7 @@ export function AuthPage() {
     try {
       const res = await authApi.register({
         name: suName,
-        pin: suPin,
+        pin: suPassword,
         date_of_birth: suDob || undefined,
         emergency_contact: suEmergency || undefined,
       });
@@ -321,7 +373,7 @@ export function AuthPage() {
                       type="text"
                       value={suName}
                       onChange={e => setSuName(e.target.value)}
-                      onKeyDown={e => e.key === 'Enter' && suName.trim() && setSuStep('pin')}
+                      onKeyDown={e => e.key === 'Enter' && suName.trim() && setSuStep('password')}
                       placeholder={t('auth.namePlaceholder')}
                       className="input-field"
                       autoFocus
@@ -331,7 +383,7 @@ export function AuthPage() {
                     <motion.button
                       whileTap={{ scale: 0.97 }}
                       className="btn-primary"
-                      onClick={() => setSuStep('pin')}
+                      onClick={() => setSuStep('password')}
                       disabled={!suName.trim()}
                       style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
                     >
@@ -341,33 +393,74 @@ export function AuthPage() {
                   </motion.div>
                 )}
 
-                {(suStep === 'pin' || suStep === 'pin-confirm') && (
-                  <motion.div key={suStep} {...slide} style={{ display: 'flex', flexDirection: 'column', gap: 24, flex: 1 }}>
+                {suStep === 'password' && (
+                  <motion.div key="su-password" {...slide} style={{ display: 'flex', flexDirection: 'column', gap: 16, flex: 1 }}>
                     <div>
                       <h2 style={{ fontFamily: 'Outfit, sans-serif', fontSize: 22, fontWeight: 700, marginBottom: 4 }}>
-                        {suStep === 'pin' ? t('auth.createPin') : t('auth.confirmPin')}
+                        {t('auth.createPassword')}
                       </h2>
                       <p style={{ fontSize: 14, color: 'var(--text-tertiary)' }}>
-                        {t('auth.pinHint')}
+                        {t('auth.passwordHint')}
                       </p>
                     </div>
-                    <PINPad
-                      label={suStep === 'pin' ? t('auth.createPin') : t('auth.confirmPin')}
-                      onComplete={(p) => {
-                        if (suStep === 'pin') {
-                          setSuPin(p);
-                          setSuStep('pin-confirm');
-                        } else {
-                          if (p !== suPin) {
-                            toast.error(t('auth.pinMismatch'));
-                            setSuStep('pin');
-                            setSuPin('');
-                          } else {
-                            setSuStep('dob');
-                          }
-                        }
-                      }}
-                    />
+
+                    {/* Password field */}
+                    <div style={{ position: 'relative' }}>
+                      <input
+                        type={suShowPw ? 'text' : 'password'}
+                        value={suPassword}
+                        onChange={e => setSuPassword(e.target.value)}
+                        placeholder={t('auth.passwordPlaceholder')}
+                        className="input-field"
+                        autoFocus
+                        autoComplete="new-password"
+                        style={{ fontSize: 17, paddingRight: 52 }}
+                      />
+                      <button type="button" onClick={() => setSuShowPw(v => !v)} tabIndex={-1}
+                        style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-tertiary)', display: 'flex' }}>
+                        {suShowPw ? <EyeOff size={18} /> : <Eye size={18} />}
+                      </button>
+                    </div>
+
+                    <PasswordStrength password={suPassword} />
+
+                    {/* Confirm password */}
+                    <div style={{ position: 'relative', marginTop: 8 }}>
+                      <input
+                        type={suShowConfirm ? 'text' : 'password'}
+                        value={suPasswordConfirm}
+                        onChange={e => setSuPasswordConfirm(e.target.value)}
+                        onKeyDown={e => e.key === 'Enter' && isPasswordValid(suPassword) && suPassword === suPasswordConfirm && setSuStep('dob')}
+                        placeholder={t('auth.confirmPasswordPlaceholder')}
+                        className="input-field"
+                        autoComplete="new-password"
+                        style={{
+                          fontSize: 17, paddingRight: 52,
+                          borderColor: suPasswordConfirm
+                            ? suPassword === suPasswordConfirm ? 'var(--accent-mint)' : 'var(--accent-coral)'
+                            : undefined,
+                        }}
+                      />
+                      <button type="button" onClick={() => setSuShowConfirm(v => !v)} tabIndex={-1}
+                        style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-tertiary)', display: 'flex' }}>
+                        {suShowConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
+                      </button>
+                    </div>
+                    {suPasswordConfirm.length > 0 && (
+                      <p style={{ fontSize: 12, color: suPassword === suPasswordConfirm ? 'var(--accent-mint)' : 'var(--accent-coral)', marginTop: -8 }}>
+                        {suPassword === suPasswordConfirm ? '✓ Passwords match' : '✗ Passwords do not match'}
+                      </p>
+                    )}
+
+                    <motion.button
+                      whileTap={{ scale: 0.97 }}
+                      className="btn-primary"
+                      onClick={() => setSuStep('dob')}
+                      disabled={!isPasswordValid(suPassword) || suPassword !== suPasswordConfirm}
+                      style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 4 }}
+                    >
+                      {t('common.next')} <ArrowRight size={18} />
+                    </motion.button>
                   </motion.div>
                 )}
 
