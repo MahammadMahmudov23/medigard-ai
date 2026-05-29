@@ -119,7 +119,25 @@ function initializeSchema(db: Database.Database): void {
       can_use_as_testimonial INTEGER DEFAULT 0,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
+
+    CREATE TABLE IF NOT EXISTS care_partners (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER REFERENCES users(id),
+      partner_user_id INTEGER REFERENCES users(id),
+      share_code TEXT,
+      code_expires_at DATETIME,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
   `);
+
+  // Idempotent column additions (SQLite doesn't support IF NOT EXISTS on ALTER)
+  const addColSafe = (table: string, col: string, def: string) => {
+    try { db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} ${def}`); } catch { /* already exists */ }
+  };
+  addColSafe('users', 'allergies', 'TEXT');
+  addColSafe('users', 'blood_type', 'TEXT');
+  addColSafe('medications', 'current_quantity', 'INTEGER');
+  addColSafe('medications', 'refill_quantity', 'INTEGER');
 }
 
 export function closeDb(): void {

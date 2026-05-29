@@ -180,8 +180,14 @@ export function HomePage() {
 
   const { data: medications } = useQuery({
     queryKey: ['medications'],
-    queryFn: () => medicationsApi.list().then(r => r.data as Array<{ id: number }>),
+    queryFn: () => medicationsApi.list().then(r => r.data as Array<{
+      id: number; name: string; dosage: string; current_quantity?: number; refill_quantity?: number;
+    }>),
   });
+
+  const runningLow = medications?.filter(m =>
+    m.current_quantity != null && m.refill_quantity != null && m.current_quantity <= m.refill_quantity
+  ) || [];
 
   const takeMutation = useMutation({
     mutationFn: (id: number) => scheduleApi.takeDose(id),
@@ -403,6 +409,47 @@ export function HomePage() {
         </div>
         <AdherenceRing percentage={adherencePct} size={88} strokeWidth={9} />
       </motion.div>
+
+      {/* Running Low banner */}
+      <AnimatePresence>
+        {runningLow.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            style={{ padding: '12px 16px 0' }}
+          >
+            <div style={{
+              background: 'rgba(255,183,77,0.1)',
+              border: '1px solid rgba(255,183,77,0.3)',
+              borderRadius: 16, padding: '14px 16px',
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                <span style={{ fontSize: 16 }}>⚠️</span>
+                <span style={{ fontSize: 14, fontWeight: 700, color: '#FFB74D' }}>Running Low</span>
+              </div>
+              {runningLow.map(m => (
+                <div key={m.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+                  <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+                    {m.name} — <strong style={{ color: '#FFB74D' }}>{m.current_quantity} left</strong>
+                  </p>
+                  <motion.button
+                    whileTap={{ scale: 0.96 }}
+                    onClick={() => toast(`Reminder set to buy ${m.name}! 🛒`, { icon: '🔔' })}
+                    style={{
+                      padding: '4px 12px', borderRadius: 8, border: 'none', cursor: 'pointer',
+                      background: 'rgba(255,183,77,0.2)', color: '#FFB74D',
+                      fontSize: 12, fontWeight: 600,
+                    }}
+                  >
+                    Remind me
+                  </motion.button>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Schedule list */}
       <div style={{ flex: 1, padding: '16px 16px 0' }}>

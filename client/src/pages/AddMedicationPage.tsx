@@ -38,6 +38,8 @@ export function AddMedicationPage() {
   const [form, setForm] = useState('tablet');
   const [color, setColor] = useState('');
   const [instructions, setInstructions] = useState('');
+  const [currentQuantity, setCurrentQuantity] = useState('');
+  const [refillQuantity, setRefillQuantity] = useState('');
   const [startDate, setStartDate] = useState(new Date().toISOString().split('T')[0]);
   const [schedules, setSchedules] = useState<Schedule[]>([{ time_of_day: '08:00', days_of_week: '1,2,3,4,5,6,7', with_food: false }]);
   const [interactionResult, setInteractionResult] = useState<InteractionResult | null>(null);
@@ -103,7 +105,11 @@ export function AddMedicationPage() {
   }
 
   async function submit() {
-    addMutation.mutate({ name, generic_name: genericName, dosage, form, color, instructions, start_date: startDate, schedules });
+    addMutation.mutate({
+      name, generic_name: genericName, dosage, form, color, instructions, start_date: startDate, schedules,
+      current_quantity: currentQuantity ? parseInt(currentQuantity) : undefined,
+      refill_quantity: refillQuantity ? parseInt(refillQuantity) : undefined,
+    });
   }
 
   const SEVERITY_COLORS: Record<string, string> = {
@@ -259,14 +265,32 @@ export function AddMedicationPage() {
 
         {step === 4 && (
           <div className="space-y-4">
-            <h2 className="text-2xl font-bold">Special Instructions</h2>
-            <p className="text-gray-500">Any notes about taking this medication?</p>
+            <h2 className="text-2xl font-bold">Instructions & Refill</h2>
+            <p className="text-gray-500">Optional details for this medication</p>
             <textarea
               value={instructions}
               onChange={e => setInstructions(e.target.value)}
               placeholder="e.g. Take with food, avoid sunlight, do not crush"
-              className="w-full border-2 border-gray-200 rounded-2xl px-4 py-4 text-lg focus:border-blue-500 focus:outline-none h-32"
+              className="w-full border-2 border-gray-200 rounded-2xl px-4 py-4 text-lg focus:border-blue-500 focus:outline-none h-28"
             />
+            {/* Quantity tracking */}
+            <div>
+              <p style={{ fontSize: 15, fontWeight: 600, marginBottom: 8, color: 'var(--text-primary)' }}>
+                💊 Refill Tracking <span style={{ fontSize: 12, fontWeight: 400, color: 'var(--text-tertiary)' }}>(optional)</span>
+              </p>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                <div>
+                  <label style={{ fontSize: 12, color: 'var(--text-tertiary)', display: 'block', marginBottom: 4 }}>Current quantity</label>
+                  <input type="number" min="0" value={currentQuantity} onChange={e => setCurrentQuantity(e.target.value)}
+                    placeholder="e.g. 30" className="input-field" style={{ fontSize: 16 }} />
+                </div>
+                <div>
+                  <label style={{ fontSize: 12, color: 'var(--text-tertiary)', display: 'block', marginBottom: 4 }}>Refill at (days left)</label>
+                  <input type="number" min="0" value={refillQuantity} onChange={e => setRefillQuantity(e.target.value)}
+                    placeholder="e.g. 7" className="input-field" style={{ fontSize: 16 }} />
+                </div>
+              </div>
+            </div>
             <div className="flex gap-3">
               <button className="btn-outline" onClick={() => setStep(5)}>Skip</button>
               <button className="btn-primary" onClick={checkInteractions} disabled={checkingInteractions}>

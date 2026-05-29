@@ -12,6 +12,7 @@ import notificationsRouter from './routes/notifications';
 import leylaRouter from './routes/leyla';
 import feedbackRouter from './routes/feedback';
 import adminRouter from './routes/admin';
+import careRouter from './routes/care';
 import { startReminderCron } from './services/reminderCron';
 
 const app = express();
@@ -48,6 +49,7 @@ app.use('/api/notifications', notificationsRouter);
 app.use('/api/leyla', leylaRouter);
 app.use('/api', feedbackRouter);
 app.use('/api/admin', adminRouter);
+app.use('/api/care', careRouter);
 
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });

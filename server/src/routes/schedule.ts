@@ -115,6 +115,11 @@ router.post('/dose/:id/take', async (req: AuthRequest, res: Response): Promise<v
     "UPDATE dose_log SET status = 'taken', taken_time = CURRENT_TIMESTAMP WHERE id = ?"
   ).run(req.params.id);
 
+  // Decrement quantity if tracked
+  db.prepare(
+    "UPDATE medications SET current_quantity = MAX(0, current_quantity - 1) WHERE id = ? AND current_quantity IS NOT NULL"
+  ).run(doseLog.medication_id);
+
   res.json({ success: true, takenAt: new Date().toISOString() });
 });
 

@@ -19,8 +19,9 @@ router.post('/register', async (req: Request, res: Response): Promise<void> => {
     return;
   }
 
-  if (!/^\d{4}$/.test(pin)) {
-    res.status(400).json({ error: 'PIN must be exactly 4 digits' });
+  // Accept both old 4-digit PINs and new secure passwords
+  if (pin.length < 4) {
+    res.status(400).json({ error: 'Password must be at least 4 characters' });
     return;
   }
 
@@ -74,7 +75,7 @@ router.post('/login', async (req: Request, res: Response): Promise<void> => {
 router.get('/me', authenticate, (req: AuthRequest, res: Response): void => {
   const db = getDb();
   const user = db.prepare(
-    'SELECT id, name, date_of_birth, emergency_contact, created_at FROM users WHERE id = ?'
+    'SELECT id, name, date_of_birth, emergency_contact, allergies, blood_type, created_at FROM users WHERE id = ?'
   ).get(req.userId);
 
   if (!user) {
@@ -86,12 +87,12 @@ router.get('/me', authenticate, (req: AuthRequest, res: Response): void => {
 });
 
 router.put('/me', authenticate, async (req: AuthRequest, res: Response): Promise<void> => {
-  const { name, date_of_birth, emergency_contact, current_pin, new_pin } = req.body;
+  const { name, date_of_birth, emergency_contact, allergies, blood_type, current_pin, new_pin } = req.body;
   const db = getDb();
 
   if (new_pin) {
-    if (!/^\d{4}$/.test(new_pin)) {
-      res.status(400).json({ error: 'New PIN must be exactly 4 digits' });
+    if (new_pin.length < 4) {
+      res.status(400).json({ error: 'Password must be at least 4 characters' });
       return;
     }
     const user = db.prepare('SELECT pin_hash FROM users WHERE id = ?').get(req.userId) as { pin_hash: string } | undefined;
@@ -108,13 +109,19 @@ router.put('/me', authenticate, async (req: AuthRequest, res: Response): Promise
     db.prepare('UPDATE users SET pin_hash = ? WHERE id = ?').run(pin_hash, req.userId);
   }
 
-  if (name || date_of_birth !== undefined || emergency_contact !== undefined) {
+  if (name || date_of_birth !== undefined || emergency_contact !== undefined || allergies !== undefined || blood_type !== undefined) {
     db.prepare(
-      'UPDATE users SET name = COALESCE(?, name), date_of_birth = COALESCE(?, date_of_birth), emergency_contact = COALESCE(?, emergency_contact) WHERE id = ?'
-    ).run(name || null, date_of_birth || null, emergency_contact || null, req.userId);
+      `UPDATE users SET
+        name = COALESCE(?, name),
+        date_of_birth = COALESCE(?, date_of_birth),
+        emergency_contact = COALESCE(?, emergency_contact),
+        allergies = COALESCE(?, allergies),
+        blood_type = COALESCE(?, blood_type)
+       WHERE id = ?`
+    ).run(name || null, date_of_birth || null, emergency_contact || null, allergies ?? null, blood_type ?? null, req.userId);
   }
 
-  const updated = db.prepare('SELECT id, name, date_of_birth, emergency_contact, created_at FROM users WHERE id = ?').get(req.userId);
+  const updated = db.prepare('SELECT id, name, date_of_birth, emergency_contact, allergies, blood_type, created_at FROM users WHERE id = ?').get(req.userId);
   res.json(updated);
 });
 

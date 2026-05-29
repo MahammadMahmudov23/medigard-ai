@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import {
   User, Eye, Globe, Shield, Info, Bot, BookOpen, Share2, Star, MessageSquare,
-  LogOut, ChevronRight, ChevronDown, ArrowLeft, Trash2,
+  LogOut, ChevronRight, ChevronDown, ArrowLeft, Trash2, Heart,
 } from 'lucide-react';
 import { authApi, feedbackApi } from '../services/api';
 import { useAuthStore } from '../store/authStore';
@@ -122,6 +122,50 @@ function Row({ label, sublabel, right }: { label: string; sublabel?: string; rig
   );
 }
 
+function ProfileFieldRow({ field, label, placeholder }: { field: 'blood_type' | 'allergies'; label: string; placeholder: string }) {
+  const { user } = useAuthStore();
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState('');
+  const currentValue = (user as unknown as Record<string, string>)?.[field];
+
+  async function save() {
+    try {
+      const { authApi: api } = await import('../services/api');
+      await api.updateProfile({ [field]: value });
+      // optimistic update to store
+      const store = await import('../store/authStore');
+      const s = store.useAuthStore.getState();
+      s.setAuth({ ...(s.user as object), [field]: value } as Parameters<typeof s.setAuth>[0], s.token!);
+      setEditing(false);
+    } catch { /* silent */ }
+  }
+
+  return (
+    <div style={{ paddingBottom: 12 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+        <p style={{ fontSize: 14, fontWeight: 500, color: 'var(--text-primary)' }}>{label}</p>
+        {!editing && (
+          <button onClick={() => { setValue(currentValue || ''); setEditing(true); }}
+            style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, color: 'var(--accent-primary)', fontWeight: 600 }}>
+            {currentValue ? 'Edit' : '+ Add'}
+          </button>
+        )}
+      </div>
+      {editing ? (
+        <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
+          <input value={value} onChange={e => setValue(e.target.value)} placeholder={placeholder} className="input-field" style={{ flex: 1, fontSize: 14, padding: '8px 12px' }} autoFocus />
+          <button onClick={save} style={{ padding: '8px 14px', borderRadius: 10, border: 'none', background: 'var(--accent-primary)', color: '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>Save</button>
+          <button onClick={() => setEditing(false)} style={{ padding: '8px 10px', borderRadius: 10, border: '1px solid var(--border-subtle)', background: 'none', color: 'var(--text-tertiary)', cursor: 'pointer', fontSize: 13 }}>✕</button>
+        </div>
+      ) : currentValue ? (
+        <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 2 }}>{currentValue}</p>
+      ) : (
+        <p style={{ fontSize: 13, color: 'var(--text-tertiary)', marginTop: 2 }}>{placeholder}</p>
+      )}
+    </div>
+  );
+}
+
 export function SettingsPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
@@ -215,12 +259,14 @@ export function SettingsPage() {
             label={t('login.nameLabel')}
             right={<span style={{ fontSize: 14, color: 'var(--text-secondary)', fontWeight: 500 }}>{user?.name}</span>}
           />
-          {user?.date_of_birth && (
+          {(user as unknown as { date_of_birth?: string })?.date_of_birth && (
             <Row
               label="Date of Birth"
-              right={<span style={{ fontSize: 14, color: 'var(--text-secondary)' }}>{user.date_of_birth}</span>}
+              right={<span style={{ fontSize: 14, color: 'var(--text-secondary)' }}>{(user as unknown as { date_of_birth: string }).date_of_birth}</span>}
             />
           )}
+          <ProfileFieldRow field="blood_type" label="Blood Type" placeholder="e.g. A+" />
+          <ProfileFieldRow field="allergies" label="Allergies" placeholder="e.g. Penicillin, Aspirin" />
         </Section>
 
         {/* Language */}
@@ -366,6 +412,30 @@ export function SettingsPage() {
           </span>
           <ChevronRight size={16} style={{ color: 'var(--text-tertiary)' }} />
         </motion.button>
+
+        {/* Health Features */}
+        <div style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderRadius: 20, overflow: 'hidden' }}>
+          <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div style={{ width: 34, height: 34, borderRadius: 10, background: 'rgba(255,107,107,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Heart size={16} color="#FF6B6B" />
+            </div>
+            <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-primary)' }}>Health Features</span>
+          </div>
+          {([
+            { icon: '🆘', bg: 'rgba(255,107,107,0.12)', label: 'Emergency Medical Card', sub: 'Share all medications + contacts', onClick: () => navigate('/emergency-card') },
+            { icon: '👨‍👩‍👧', bg: 'rgba(79,195,247,0.12)', label: 'Care Partners', sub: 'Let family monitor your adherence', onClick: () => navigate('/care-partners') },
+          ] as Array<{ icon: string; bg: string; label: string; sub: string; onClick: () => void }>).map((item, i, arr) => (
+            <motion.button key={item.label} whileTap={{ scale: 0.98 }} onClick={item.onClick}
+              style={{ width: '100%', textAlign: 'left', padding: '14px 20px', display: 'flex', alignItems: 'center', gap: 14, background: 'none', border: 'none', cursor: 'pointer', borderBottom: i < arr.length - 1 ? '1px solid var(--border-subtle)' : 'none' }}>
+              <div style={{ width: 40, height: 40, borderRadius: 12, background: item.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, flexShrink: 0 }}>{item.icon}</div>
+              <div style={{ flex: 1 }}>
+                <p style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>{item.label}</p>
+                <p style={{ fontSize: 12, color: 'var(--text-tertiary)', margin: '2px 0 0' }}>{item.sub}</p>
+              </div>
+              <ChevronRight size={16} color="var(--text-tertiary)" />
+            </motion.button>
+          ))}
+        </div>
 
         {/* Share Experience */}
         <div style={{

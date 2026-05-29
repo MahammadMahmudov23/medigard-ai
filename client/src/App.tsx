@@ -40,6 +40,8 @@ function PageLoader() {
 }
 
 const AdminPage = lazy(() => import('./pages/AdminPage').then(m => ({ default: m.AdminPage })));
+const EmergencyCardPage = lazy(() => import('./pages/EmergencyCardPage').then(m => ({ default: m.EmergencyCardPage })));
+const CarePartnerPage = lazy(() => import('./pages/CarePartnerPage').then(m => ({ default: m.CarePartnerPage })));
 
 function AuthenticatedApp() {
   const { token } = useAuthStore();
@@ -70,6 +72,8 @@ function AuthenticatedApp() {
           <Route path="/scan" element={<ScanPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/emergency" element={<EmergencyPage />} />
+          <Route path="/emergency-card" element={<EmergencyCardPage />} />
+          <Route path="/care-partners" element={<CarePartnerPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>

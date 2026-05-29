@@ -35,7 +35,7 @@ router.get('/', (req: AuthRequest, res: Response): void => {
 });
 
 router.post('/', (req: AuthRequest, res: Response): void => {
-  const { name, generic_name, dosage, form, color, shape, instructions, start_date, end_date, schedules } = req.body;
+  const { name, generic_name, dosage, form, color, shape, instructions, start_date, end_date, schedules, current_quantity, refill_quantity } = req.body;
 
   if (!name || !dosage || !form || !start_date) {
     res.status(400).json({ error: 'name, dosage, form, and start_date are required' });
@@ -44,8 +44,8 @@ router.post('/', (req: AuthRequest, res: Response): void => {
 
   const db = getDb();
   const insertMed = db.prepare(`
-    INSERT INTO medications (user_id, name, generic_name, dosage, form, color, shape, instructions, start_date, end_date)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO medications (user_id, name, generic_name, dosage, form, color, shape, instructions, start_date, end_date, current_quantity, refill_quantity)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
 
   const insertSchedule = db.prepare(`
@@ -57,7 +57,9 @@ router.post('/', (req: AuthRequest, res: Response): void => {
     const medResult = insertMed.run(
       req.userId, name, generic_name || null, dosage, form,
       color || null, shape || null, instructions || null,
-      start_date, end_date || null
+      start_date, end_date || null,
+      current_quantity != null ? Number(current_quantity) : null,
+      refill_quantity != null ? Number(refill_quantity) : null
     );
     const medId = medResult.lastInsertRowid;
 
