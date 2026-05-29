@@ -178,7 +178,7 @@ export function OnboardingPage() {
   }
 
   function finish() {
-    localStorage.setItem('medigard_onboarding_done', '1');
+    localStorage.setItem('qaygi_onboarding_done', '1');
     navigate('/', { replace: true });
   }
 

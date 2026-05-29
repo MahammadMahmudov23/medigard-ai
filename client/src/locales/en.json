@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "MediGuard AI",
+    "name": "Qayğı",
     "tagline": "Your intelligent medication companion"
   },
   "nav": {
@@ -132,14 +132,59 @@
     "language": "Language",
     "security": "Security",
     "about": "About",
-    "guide": "How to use MediGuard",
+    "guide": "How to use Qayğı",
     "logout": "Sign Out",
-    "logoutConfirm": "Sign out of MediGuard?",
+    "logoutConfirm": "Sign out of Qayğı?",
     "largeText": "Large Text",
     "highContrast": "High Contrast",
     "pushEnabled": "Push Notifications",
     "reminderTime": "Reminder Time",
-    "version": "Version"
+    "version": "Version",
+    "share_experience": "Share Your Experience",
+    "rate_title": "Rate Qayğı",
+    "rate_subtitle": "Help us grow with your honest feedback",
+    "story_title": "Tell Us Your Story",
+    "story_subtitle": "How has Qayğı helped you or your family?",
+    "share_title": "Share with Friends",
+    "share_subtitle": "Know someone who needs this app?"
+  },
+  "rating": {
+    "title": "How are we doing?",
+    "subtitle": "Your experience matters to us and to every patient using Qayğı",
+    "hint": "Tap a star to rate",
+    "not_now": "Not now",
+    "go_back": "Go back",
+    "low_title": "We're truly sorry to hear that",
+    "low_subtitle": "Your feedback will go directly to our team. We read every word.",
+    "low_placeholder": "Tell us what went wrong so we can fix it... (required)",
+    "required": "Required field",
+    "chars_left": "more characters needed",
+    "more": "more",
+    "required_hint": "Write at least",
+    "high_title": "You just made our day!",
+    "high_subtitle": "Want to share what you love most? It helps other patients find us.",
+    "high_placeholder": "What do you love about Qayğı? (optional)",
+    "optional": "Optional",
+    "submit_feedback": "Send Feedback",
+    "submit_share": "Submit & Share",
+    "skip_for_now": "Skip for now",
+    "share_title": "One more thing...",
+    "share_subtitle": "Know someone who struggles with their medications? Send them Qayğı 💙",
+    "share_cta": "Share with Friends",
+    "maybe_later": "Maybe later",
+    "toast_high": "You're amazing! Thanks for spreading the love 💙",
+    "toast_low": "Thank you for being honest. We'll make it right. 🙏"
+  },
+  "story": {
+    "title": "We'd love to hear your story",
+    "subtitle": "How has Qayğı helped you or someone you care about?",
+    "name_placeholder": "Your name (optional)",
+    "story_placeholder": "Share your experience...",
+    "testimonial_toggle": "May we use this as a testimonial?",
+    "submit": "Share My Story",
+    "cancel": "Cancel",
+    "chars_hint": "min 30 characters",
+    "toast": "Thank you! Your story means a lot to us 💙"
   },
   "auth": {
     "signIn": "Sign In",
@@ -161,7 +206,7 @@
     "confirmPin": "Confirm PIN",
     "pinMismatch": "PINs don't match — try again",
     "registering": "Creating account...",
-    "welcome": "Welcome to MediGuard AI!"
+    "welcome": "Welcome to Qayğı AI!"
   },
   "onboarding": {
     "skip": "Skip",

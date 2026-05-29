@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Generates PNG icons for the MediGuard PWA without external dependencies
+// Generates PNG icons for the Qayğı PWA without external dependencies
 import { deflateSync } from 'zlib';
 import { writeFileSync, mkdirSync } from 'fs';
 import { join, dirname } from 'path';

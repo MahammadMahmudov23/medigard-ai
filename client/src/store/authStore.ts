@@ -21,32 +21,32 @@ interface AuthState {
 export const useAuthStore = create<AuthState>((set) => ({
   user: (() => {
     try {
-      const stored = localStorage.getItem('medigard_user');
+      const stored = localStorage.getItem('qaygi_user');
       return stored ? JSON.parse(stored) : null;
     } catch {
       return null;
     }
   })(),
-  token: localStorage.getItem('medigard_token'),
-  isLargeText: localStorage.getItem('medigard_large_text') === 'true',
-  isHighContrast: localStorage.getItem('medigard_high_contrast') === 'true',
+  token: localStorage.getItem('qaygi_token'),
+  isLargeText: localStorage.getItem('qaygi_large_text') === 'true',
+  isHighContrast: localStorage.getItem('qaygi_high_contrast') === 'true',
 
   setAuth: (user, token) => {
-    localStorage.setItem('medigard_token', token);
-    localStorage.setItem('medigard_user', JSON.stringify(user));
+    localStorage.setItem('qaygi_token', token);
+    localStorage.setItem('qaygi_user', JSON.stringify(user));
     set({ user, token });
   },
 
   clearAuth: () => {
-    localStorage.removeItem('medigard_token');
-    localStorage.removeItem('medigard_user');
+    localStorage.removeItem('qaygi_token');
+    localStorage.removeItem('qaygi_user');
     set({ user: null, token: null });
   },
 
   toggleLargeText: () =>
     set((state) => {
       const next = !state.isLargeText;
-      localStorage.setItem('medigard_large_text', String(next));
+      localStorage.setItem('qaygi_large_text', String(next));
       document.documentElement.classList.toggle('large-text', next);
       return { isLargeText: next };
     }),
@@ -54,7 +54,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   toggleHighContrast: () =>
     set((state) => {
       const next = !state.isHighContrast;
-      localStorage.setItem('medigard_high_contrast', String(next));
+      localStorage.setItem('qaygi_high_contrast', String(next));
       document.documentElement.classList.toggle('high-contrast', next);
       return { isHighContrast: next };
     }),

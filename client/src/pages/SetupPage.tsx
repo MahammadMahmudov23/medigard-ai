@@ -49,7 +49,7 @@ export function SetupPage() {
         emergency_contact: emergency || undefined,
       });
       setAuth({ id: res.data.userId, name: res.data.name }, res.data.token);
-      toast.success('Welcome to MediGuard AI!');
+      toast.success('Welcome to Qayğı!');
       navigate('/');
     } catch (err: unknown) {
       const msg = (err as { response?: { data?: { error?: string } } }).response?.data?.error || 'Registration failed';
@@ -123,7 +123,7 @@ export function SetupPage() {
                 background: 'linear-gradient(135deg, var(--accent-primary), var(--accent-mint))',
                 WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
               }}>
-                MediGuard AI
+                Qayğı
               </h1>
               <p style={{ fontSize: 16, color: 'var(--text-secondary)' }}>
                 {t('app.tagline')}

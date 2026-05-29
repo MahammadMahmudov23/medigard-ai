@@ -4,14 +4,16 @@ import { useMutation } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import {
-  User, Bell, Eye, Globe, Shield, Info, Bot, BookOpen,
+  User, Eye, Globe, Shield, Info, Bot, BookOpen, Share2, Star, MessageSquare,
   LogOut, ChevronRight, ChevronDown, ArrowLeft, Trash2,
 } from 'lucide-react';
-import { authApi } from '../services/api';
+import { authApi, feedbackApi } from '../services/api';
 import { useAuthStore } from '../store/authStore';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { PINPad } from '../components/PINPad';
 import { HowItWorks } from '../components/HowItWorks';
+import { RatingModal } from '../components/RatingModal';
+import { StoryModal } from '../components/StoryModal';
 import toast from 'react-hot-toast';
 
 function Toggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
@@ -129,6 +131,24 @@ export function SettingsPage() {
   const [leylaEnabled, setLeylaEnabled] = useState(() => localStorage.getItem('leyla_enabled') !== 'false');
   const [leylaProactive, setLeylaProactive] = useState(() => localStorage.getItem('leyla_proactive') !== 'false');
   const [showGuide, setShowGuide] = useState(false);
+  const [showRating, setShowRating] = useState(false);
+  const [showStory, setShowStory] = useState(false);
+
+  function handleShare() {
+    const { i18n } = { i18n: { language: localStorage.getItem('i18nextLng') || 'en' } };
+    const shareTexts: Record<string, string> = {
+      en: `I use Qayğı to never miss my medications. It has an AI nurse Leyla who finds pharmacies in Baku! Try it free 👇 ${window.location.origin}`,
+      ru: `Я использую Qayğı чтобы не забывать таблетки. AI медсестра Лейла находит аптеки в Баку! Попробуй бесплатно 👇 ${window.location.origin}`,
+      az: `Dərmanlarımı unutmamaq üçün Qayğı istifadə edirəm. Leyla adlı AI tibb bacısı Bakıda apteklər tapır! Pulsuz sınayın 👇 ${window.location.origin}`,
+    };
+    const text = shareTexts[i18n.language] || shareTexts.en;
+    feedbackApi.logEvent('app_shared', { trigger: 'settings' });
+    if (navigator.share) {
+      navigator.share({ title: 'Qayğı', text }).catch(() => {});
+    } else {
+      navigator.clipboard.writeText(text).then(() => toast.success('Link copied!')).catch(() => {});
+    }
+  }
 
   const changePinMutation = useMutation({
     mutationFn: ({ current_pin, new_pin }: { current_pin: string; new_pin: string }) =>
@@ -347,11 +367,51 @@ export function SettingsPage() {
           <ChevronRight size={16} style={{ color: 'var(--text-tertiary)' }} />
         </motion.button>
 
+        {/* Share Experience */}
+        <div style={{
+          background: 'var(--bg-surface)',
+          border: '1px solid var(--border-subtle)',
+          borderRadius: 20, overflow: 'hidden',
+        }}>
+          <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div style={{ width: 34, height: 34, borderRadius: 10, background: 'rgba(255,183,77,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Star size={16} color="#FFB74D" />
+            </div>
+            <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-primary)' }}>{t('settings.share_experience')}</span>
+          </div>
+          {([
+            { icon: '⭐', bg: 'rgba(255,183,77,0.12)', label: t('settings.rate_title'), sub: t('settings.rate_subtitle'), onClick: () => setShowRating(true) },
+            { icon: '💬', bg: 'rgba(77,208,161,0.12)', label: t('settings.story_title'), sub: t('settings.story_subtitle'), onClick: () => setShowStory(true) },
+            { icon: '📤', bg: 'rgba(79,195,247,0.12)', label: t('settings.share_title'), sub: t('settings.share_subtitle'), onClick: handleShare },
+          ] as Array<{ icon: string; bg: string; label: string; sub: string; onClick: () => void }>).map((item, i, arr) => (
+            <motion.button
+              key={item.label}
+              whileTap={{ scale: 0.98 }}
+              onClick={item.onClick}
+              style={{
+                width: '100%', textAlign: 'left', padding: '14px 20px',
+                display: 'flex', alignItems: 'center', gap: 14,
+                background: 'none', border: 'none', cursor: 'pointer',
+                borderBottom: i < arr.length - 1 ? '1px solid var(--border-subtle)' : 'none',
+              }}
+            >
+              <div style={{ width: 40, height: 40, borderRadius: 12, background: item.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, flexShrink: 0 }}>
+                {item.icon}
+              </div>
+              <div style={{ flex: 1 }}>
+                <p style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>{item.label}</p>
+                <p style={{ fontSize: 12, color: 'var(--text-tertiary)', margin: '2px 0 0' }}>{item.sub}</p>
+              </div>
+              <ChevronRight size={16} color="var(--text-tertiary)" />
+            </motion.button>
+          ))}
+        </div>
+
         {/* About */}
         <Section icon={Info} title={t('settings.about')} defaultOpen={false}>
           <div style={{ textAlign: 'center', padding: '8px 0' }}>
             <p style={{ fontSize: 28, marginBottom: 8 }}>💊</p>
-            <p style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary)' }}>MediGuard AI</p>
+            <p style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary)' }}>Qayğı</p>
             <p style={{ fontSize: 12, color: 'var(--text-tertiary)', marginTop: 4 }}>Version 1.0.0</p>
             <p style={{ fontSize: 12, color: 'var(--text-tertiary)', marginTop: 2 }}>AI-powered medication management</p>
           </div>
@@ -376,6 +436,12 @@ export function SettingsPage() {
 
       <AnimatePresence>
         {showGuide && <HowItWorks onClose={() => setShowGuide(false)} />}
+      </AnimatePresence>
+      <AnimatePresence>
+        {showRating && <RatingModal trigger="settings" onClose={() => setShowRating(false)} />}
+      </AnimatePresence>
+      <AnimatePresence>
+        {showStory && <StoryModal onClose={() => setShowStory(false)} />}
       </AnimatePresence>
     </div>
   );

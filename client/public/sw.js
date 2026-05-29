@@ -1,6 +1,6 @@
 const CACHE_VERSION = 'v3';
-const CACHE_STATIC = `medigard-static-${CACHE_VERSION}`;
-const CACHE_PAGES  = `medigard-pages-${CACHE_VERSION}`;
+const CACHE_STATIC = `qaygi-static-${CACHE_VERSION}`;
+const CACHE_PAGES  = `qaygi-pages-${CACHE_VERSION}`;
 
 const PRECACHE = [
   '/',
@@ -27,7 +27,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then(keys =>
       Promise.all(
         keys
-          .filter(k => k.startsWith('medigard-') && !k.endsWith(CACHE_VERSION))
+          .filter(k => k.startsWith('qaygi-') && !k.endsWith(CACHE_VERSION))
           .map(k => caches.delete(k))
       )
     ).then(() => self.clients.claim())
@@ -82,15 +82,15 @@ self.addEventListener('push', (event) => {
 
   let data;
   try { data = event.data.json(); }
-  catch { data = { title: 'MediGuard AI', body: event.data.text() }; }
+  catch { data = { title: 'Qayğı', body: event.data.text() }; }
 
   event.waitUntil(
-    self.registration.showNotification(data.title || 'MediGuard AI', {
+    self.registration.showNotification(data.title || 'Qayğı', {
       body: data.body || 'Time to take your medication',
       icon: '/icons/icon-192.png',
       badge: '/icons/badge-72.png',
       vibrate: [200, 100, 200, 100, 200],
-      tag: data.tag || 'medigard-reminder',
+      tag: data.tag || 'qaygi-reminder',
       renotify: true,
       requireInteraction: false,
       silent: false,
@@ -120,7 +120,7 @@ self.addEventListener('notificationclick', (event) => {
             icon: '/icons/icon-192.png',
             badge: '/icons/badge-72.png',
             vibrate: [200, 100, 200],
-            tag: 'medigard-snoozed',
+            tag: 'qaygi-snoozed',
             data: { url, doseId },
             actions: [
               { action: 'take',    title: '✅ Mark Taken' },

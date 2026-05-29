@@ -65,7 +65,7 @@ export function LoginPage() {
           WebkitTextFillColor: 'transparent',
           backgroundClip: 'text',
         }}>
-          MediGuard AI
+          Qayğı
         </h1>
         <p style={{ fontSize: 14, color: 'var(--text-tertiary)', marginTop: 6 }}>
           {t('app.tagline')}

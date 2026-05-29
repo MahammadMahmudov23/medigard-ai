@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
-import { medicationsApi, interactionsApi } from '../services/api';
+import { AnimatePresence } from 'framer-motion';
+import { medicationsApi, interactionsApi, feedbackApi } from '../services/api';
+import { incrementMedicationsAdded } from '../services/ratingService';
+import { RatingModal } from '../components/RatingModal';
 import toast from 'react-hot-toast';
 
 const COMMON_DRUGS = [
@@ -46,11 +49,15 @@ export function AddMedicationPage() {
     queryFn: () => medicationsApi.list().then(r => r.data as Array<{ name: string }>),
   });
 
+  const [showRating, setShowRating] = useState(false);
+
   const addMutation = useMutation({
     mutationFn: (data: object) => medicationsApi.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['medications'] });
       queryClient.invalidateQueries({ queryKey: ['schedule-today'] });
+      feedbackApi.logEvent('medication_added');
+      incrementMedicationsAdded(() => setShowRating(true));
       toast.success('Medication added!');
       navigate('/medications');
     },
@@ -105,6 +112,10 @@ export function AddMedicationPage() {
   };
 
   return (
+    <>
+    <AnimatePresence>
+      {showRating && <RatingModal trigger="medication_added" onClose={() => setShowRating(false)} />}
+    </AnimatePresence>
     <div className="flex flex-col min-h-screen pb-20">
       {/* Progress bar */}
       <div className="bg-white border-b border-gray-100 px-6 py-4">
@@ -307,5 +318,6 @@ export function AddMedicationPage() {
         )}
       </div>
     </div>
+    </>
   );
 }

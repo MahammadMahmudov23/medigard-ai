@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "MediGuard AI",
+    "name": "Qayğı",
     "tagline": "Ağıllı dərman köməkçiniz"
   },
   "nav": {
@@ -132,14 +132,59 @@
     "language": "Dil",
     "security": "Təhlükəsizlik",
     "about": "Haqqında",
-    "guide": "MediGuard-dan necə istifadə etməli",
+    "guide": "Qayğı-dan necə istifadə etməli",
     "logout": "Çıxış",
-    "logoutConfirm": "MediGuard-dan çıxılsın?",
+    "logoutConfirm": "Qayğı-dan çıxılsın?",
     "largeText": "Böyük Mətn",
     "highContrast": "Yüksək Kontrast",
     "pushEnabled": "Push Bildirişlər",
     "reminderTime": "Xatırlatma Vaxtı",
-    "version": "Versiya"
+    "version": "Versiya",
+    "share_experience": "Təcrübənizi paylaşın",
+    "rate_title": "Qayğı-ı qiymətləndirin",
+    "rate_subtitle": "Dürüst rəyinizlə inkişaf etməyimizə kömək edin",
+    "story_title": "Hekayənizi danışın",
+    "story_subtitle": "Qayğı sizə və ya ailəniztə necə kömək etdi?",
+    "share_title": "Dostlarla paylaşın",
+    "share_subtitle": "Bu tətbiqi kimin lazım olduğunu bilirsiniz?"
+  },
+  "rating": {
+    "title": "Biz necə işləyirik?",
+    "subtitle": "Təcrübəniz bizim və Qayğı-dan istifadə edən hər bir xəstə üçün vacibdir",
+    "hint": "Qiymətləndirmək üçün ulduza toxunun",
+    "not_now": "İndi yox",
+    "go_back": "Geri",
+    "low_title": "Bunu eşitmək həqiqətən üzücüdür",
+    "low_subtitle": "Rəyiniz birbaşa komandamıza çatacaq. Hər sözü oxuyuruq.",
+    "low_placeholder": "Nəyin səhv getdiyini bizə deyin ki düzəldək... (məcburi)",
+    "required": "Məcburi sahə",
+    "chars_left": "simvol daha lazımdır",
+    "more": "daha",
+    "required_hint": "Minimum yazın",
+    "high_title": "Günümüzü işıqlandırdınız!",
+    "high_subtitle": "Ən çox nəyi sevdiyinizi paylaşmaq istərsiniz? Bu digər xəstələrin bizi tapmasına kömək edir.",
+    "high_placeholder": "Qayğı-da nəyi sevirsiniz? (isteğe bağlı)",
+    "optional": "İsteğe bağlı",
+    "submit_feedback": "Rəyi göndər",
+    "submit_share": "Göndər və paylaş",
+    "skip_for_now": "Keç",
+    "share_title": "Daha bir şey...",
+    "share_subtitle": "Dərmanlarını izləməkdə çətinlik çəkən birini tanıyırsınız? Qayğı-ı paylaşın 💙",
+    "share_cta": "Dostlarla paylaş",
+    "maybe_later": "Bəlkə sonra",
+    "toast_high": "Siz möhtəşəmsiniz! Məhəbbəti yaymağa görə təşəkkürlər 💙",
+    "toast_low": "Dürüstlüyünüz üçün təşəkkürlər. Düzəldəcəyik. 🙏"
+  },
+  "story": {
+    "title": "Hekayənizi eşitmək istərdik",
+    "subtitle": "Qayğı sizə və ya sevdiyiniz birinə necə kömək etdi?",
+    "name_placeholder": "Adınız (isteğe bağlı)",
+    "story_placeholder": "Təcrübənizi paylaşın...",
+    "testimonial_toggle": "Bunu rəy kimi istifadə edə bilərik?",
+    "submit": "Hekayəmi paylaş",
+    "cancel": "Ləğv et",
+    "chars_hint": "minimum 30 simvol",
+    "toast": "Təşəkkürlər! Hekayəniz bizim üçün çox əhəmiyyətlidir 💙"
   },
   "auth": {
     "signIn": "Daxil ol",
@@ -161,7 +206,7 @@
     "confirmPin": "PINi təsdiqlə",
     "pinMismatch": "PIN-lər uyğun gəlmir — yenidən cəhd edin",
     "registering": "Hesab yaradılır...",
-    "welcome": "MediGuard AI-a xoş gəldiniz!"
+    "welcome": "Qayğı AI-a xoş gəldiniz!"
   },
   "onboarding": {
     "skip": "Keç",

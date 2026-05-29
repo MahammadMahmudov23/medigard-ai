@@ -4,7 +4,7 @@ import en from './locales/en.json';
 import ru from './locales/ru.json';
 import az from './locales/az.json';
 
-const savedLang = localStorage.getItem('medigard-lang') || 'en';
+const savedLang = localStorage.getItem('qaygi-lang') || 'en';
 
 i18n
   .use(initReactI18next)
@@ -20,7 +20,7 @@ i18n
   });
 
 i18n.on('languageChanged', (lang) => {
-  localStorage.setItem('medigard-lang', lang);
+  localStorage.setItem('qaygi-lang', lang);
 });
 
 export default i18n;

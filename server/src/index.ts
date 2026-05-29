@@ -10,6 +10,8 @@ import prescriptionsRouter from './routes/prescriptions';
 import analyticsRouter from './routes/analytics';
 import notificationsRouter from './routes/notifications';
 import leylaRouter from './routes/leyla';
+import feedbackRouter from './routes/feedback';
+import adminRouter from './routes/admin';
 import { startReminderCron } from './services/reminderCron';
 
 const app = express();
@@ -44,6 +46,8 @@ app.use('/api/prescriptions', prescriptionsRouter);
 app.use('/api/analytics', analyticsRouter);
 app.use('/api/notifications', notificationsRouter);
 app.use('/api/leyla', leylaRouter);
+app.use('/api', feedbackRouter);
+app.use('/api/admin', adminRouter);
 
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
@@ -55,7 +59,7 @@ app.use((err: Error, _req: express.Request, res: express.Response, _next: expres
 });
 
 app.listen(PORT, () => {
-  console.log(`MediGuard API running on port ${PORT}`);
+  console.log(`Qayğı API running on port ${PORT}`);
   startReminderCron();
 });
 

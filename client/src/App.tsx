@@ -1,11 +1,13 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'react-hot-toast';
+import { AnimatePresence } from 'framer-motion';
 import { useAuthStore } from './store/authStore';
 import { BottomNav } from './components/BottomNav';
 import { LeylaBubble } from './components/Leyla/LeylaBubble';
 import { InstallPrompt } from './components/InstallPrompt';
+import { RatingModal } from './components/RatingModal';
 import { useNotifications } from './hooks/useNotifications';
 import { useAccessibility } from './hooks/useAccessibility';
 
@@ -37,10 +39,22 @@ function PageLoader() {
   );
 }
 
+const AdminPage = lazy(() => import('./pages/AdminPage').then(m => ({ default: m.AdminPage })));
+
 function AuthenticatedApp() {
   const { token } = useAuthStore();
+  const [ratingTrigger, setRatingTrigger] = useState<string | null>(null);
   useNotifications(!!token);
   useAccessibility();
+
+  useEffect(() => {
+    function onShowRating(e: Event) {
+      const trigger = (e as CustomEvent).detail?.trigger || 'leyla_messages';
+      setRatingTrigger(trigger);
+    }
+    window.addEventListener('qaygi:show-rating', onShowRating);
+    return () => window.removeEventListener('qaygi:show-rating', onShowRating);
+  }, []);
 
   if (!token) return <Navigate to="/login" replace />;
 
@@ -62,6 +76,11 @@ function AuthenticatedApp() {
       <BottomNav />
       <LeylaBubble />
       <InstallPrompt />
+      <AnimatePresence>
+        {ratingTrigger && (
+          <RatingModal trigger={ratingTrigger} onClose={() => setRatingTrigger(null)} />
+        )}
+      </AnimatePresence>
     </>
   );
 }
@@ -75,6 +94,7 @@ export default function App() {
             <Route path="/login" element={<AuthPage />} />
             <Route path="/setup" element={<Navigate to="/login" replace />} />
             <Route path="/onboarding" element={<OnboardingPage />} />
+            <Route path="/admin/*" element={<AdminPage />} />
             <Route path="/*" element={<AuthenticatedApp />} />
           </Routes>
         </Suspense>

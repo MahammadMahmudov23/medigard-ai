@@ -5,7 +5,8 @@ import { X, Send, MapPin, Camera, Pill } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { LeylaAvatar, type LeylaMood } from './LeylaAvatar';
 import { streamLeyla, parsePharmacies, type ChatMessage, type PharmacyCard } from '../../services/leylaService';
-import { medicationsApi } from '../../services/api';
+import { medicationsApi, feedbackApi } from '../../services/api';
+import { incrementLeylaMessages } from '../../services/ratingService';
 import { useAuthStore } from '../../store/authStore';
 
 interface Message {
@@ -212,6 +213,11 @@ export function LeylaChat({ onClose }: LeylaChatProps) {
     setInput('');
     setMood('thinking');
     setIsStreaming(true);
+    feedbackApi.logEvent('leyla_message_sent');
+    incrementLeylaMessages(() => {
+      // Rating modal is managed at App level via a global state — we fire a custom event
+      window.dispatchEvent(new CustomEvent('qaygi:show-rating', { detail: { trigger: 'leyla_messages' } }));
+    });
 
     const assistantId = (Date.now() + 1).toString();
     setStreamingId(assistantId);

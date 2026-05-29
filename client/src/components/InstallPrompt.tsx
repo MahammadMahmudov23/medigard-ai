@@ -7,7 +7,7 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-const STORAGE_KEY = 'medigard_install_dismissed';
+const STORAGE_KEY = 'qaygi_install_dismissed';
 const DELAY_MS = 30_000;
 
 function isIOS() {
@@ -100,7 +100,7 @@ export function InstallPrompt() {
             {/* App icon */}
             <img
               src="/icons/icon-192.png"
-              alt="MediGuard"
+              alt="Qayğı"
               style={{ width: 52, height: 52, borderRadius: 14, flexShrink: 0 }}
             />
 
@@ -111,7 +111,7 @@ export function InstallPrompt() {
                 color: 'var(--text-primary)',
                 marginBottom: 3,
               }}>
-                Install MediGuard AI
+                Install Qayğı
               </p>
 
               {isIOSDevice ? (

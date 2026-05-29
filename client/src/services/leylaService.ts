@@ -39,7 +39,7 @@ export async function streamLeyla(
   onToken: (text: string) => void,
   signal?: AbortSignal
 ): Promise<void> {
-  const token = localStorage.getItem('medigard_token');
+  const token = localStorage.getItem('qaygi_token');
 
   const response = await fetch(`${API_BASE}/leyla/chat`, {
     method: 'POST',

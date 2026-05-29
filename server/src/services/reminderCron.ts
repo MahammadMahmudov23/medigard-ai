@@ -3,7 +3,7 @@ import webpush from 'web-push';
 import { getDb } from '../db/schema';
 
 webpush.setVapidDetails(
-  'mailto:admin@medigard.app',
+  'mailto:admin@qaygi.app',
   process.env.VAPID_PUBLIC_KEY || 'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U',
   process.env.VAPID_PRIVATE_KEY || 'UUxI4O8-FbRouAevSmBQ6o18hgE4nSG3qwvJTWKSkFU'
 );

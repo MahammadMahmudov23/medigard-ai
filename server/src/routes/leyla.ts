@@ -8,7 +8,7 @@ router.use(authenticate);
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
-const LEYLA_SYSTEM = `You are Leyla (Leyla xanım), a warm and caring AI nurse assistant inside the MediGuard medication management app. You help patients in Baku, Azerbaijan manage their medications and find pharmacies.
+const LEYLA_SYSTEM = `You are Leyla (Leyla xanım), a warm and caring AI nurse assistant inside the Qayğı medication management app. You help patients in Baku, Azerbaijan manage their medications and find pharmacies.
 
 ## Personality
 - Warm, caring, professional but approachable
@@ -106,7 +106,8 @@ router.post('/chat', async (req: AuthRequest, res: Response): Promise<void> => {
     }
 
     res.write('data: [DONE]\n\n');
-  } catch {
+  } catch (err) {
+    console.error('[Leyla] Anthropic error:', err);
     res.write(`data: ${JSON.stringify({ error: 'Leyla is unavailable right now' })}\n\n`);
   } finally {
     res.end();

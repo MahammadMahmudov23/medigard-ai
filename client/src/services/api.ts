@@ -8,7 +8,7 @@ export const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('medigard_token');
+  const token = localStorage.getItem('qaygi_token');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -19,8 +19,8 @@ api.interceptors.response.use(
   (res) => res,
   (err) => {
     if (err.response?.status === 401) {
-      localStorage.removeItem('medigard_token');
-      localStorage.removeItem('medigard_user');
+      localStorage.removeItem('qaygi_token');
+      localStorage.removeItem('qaygi_user');
       window.location.href = '/login';
     }
     return Promise.reject(err);
@@ -77,4 +77,13 @@ export const analyticsApi = {
 export const notificationsApi = {
   subscribe: (subscription: object) => api.post('/notifications/subscribe', subscription),
   unsubscribe: (endpoint: string) => api.delete('/notifications/subscribe', { data: { endpoint } }),
+};
+
+export const feedbackApi = {
+  logEvent: (event_type: string, metadata?: object) =>
+    api.post('/events', { event_type, metadata }).catch(() => {}),
+  submitRating: (stars: number, comment: string, trigger: string) =>
+    api.post('/ratings', { stars, comment, trigger }),
+  submitStory: (name: string, story: string, can_use_as_testimonial: boolean) =>
+    api.post('/stories', { name, story, can_use_as_testimonial }),
 };

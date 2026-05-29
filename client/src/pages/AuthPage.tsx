@@ -74,7 +74,7 @@ export function AuthPage() {
         emergency_contact: suEmergency || undefined,
       });
       setAuth({ id: res.data.userId, name: res.data.name }, res.data.token);
-      localStorage.removeItem('medigard_onboarding_done');
+      localStorage.removeItem('qaygi_onboarding_done');
       navigate('/onboarding');
     } catch (err: unknown) {
       const msg = (err as { response?: { data?: { error?: string } } }).response?.data?.error || 'Registration failed';
@@ -156,7 +156,7 @@ export function AuthPage() {
           WebkitTextFillColor: 'transparent',
           backgroundClip: 'text',
         }}>
-          MediGuard AI
+          Qayğı
         </h1>
         <p style={{ fontSize: 13, color: 'var(--text-tertiary)', marginTop: 4 }}>
           {t('app.tagline')}
