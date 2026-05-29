@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, ArrowLeft } from 'lucide-react';
+import { ArrowRight, ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { PINPad } from '../components/PINPad';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { authApi } from '../services/api';
@@ -21,6 +21,11 @@ const slide = {
   transition: { duration: 0.22 },
 };
 
+const shake = {
+  animate: { x: [0, -10, 10, -8, 8, -4, 4, 0] },
+  transition: { duration: 0.45 },
+};
+
 export function AuthPage() {
   const navigate = useNavigate();
   const { setAuth } = useAuthStore();
@@ -28,11 +33,17 @@ export function AuthPage() {
 
   const [tab, setTab] = useState<Tab>('signin');
 
-  // Sign-in state
+  // Sign-in state — single screen with name + password
   const [siName, setSiName] = useState('');
-  const [siShowPin, setSiShowPin] = useState(false);
+  const [siPassword, setSiPassword] = useState('');
+  const [siShowPw, setSiShowPw] = useState(false);
   const [siLoading, setSiLoading] = useState(false);
-  const [siPinError, setSiPinError] = useState(false);
+  const [siError, setSiError] = useState(false);
+  const [siShake, setSiShake] = useState(0);
+  const pwRef = useRef<HTMLInputElement>(null);
+
+  // Keep the old siShowPin var unused but harmless — Sign Up still needs none of it
+  const siShowPin = false;
 
   // Sign-up state
   const [suStep, setSuStep] = useState<SignUpStep>('name');
@@ -49,15 +60,17 @@ export function AuthPage() {
       .catch(() => setTab('signin'));
   }, []);
 
-  async function handleSignIn(pin: string) {
+  async function handleSignIn() {
+    if (!siName.trim() || !siPassword.trim() || siLoading) return;
     setSiLoading(true);
-    setSiPinError(false);
+    setSiError(false);
     try {
-      const res = await authApi.login({ name: siName, pin });
+      const res = await authApi.login({ name: siName, pin: siPassword });
       setAuth(res.data.user, res.data.token);
       navigate('/');
     } catch {
-      setSiPinError(true);
+      setSiError(true);
+      setSiShake(k => k + 1);
       toast.error(t('auth.wrongPin'));
     } finally {
       setSiLoading(false);
@@ -109,19 +122,6 @@ export function AuthPage() {
           <motion.button
             whileTap={{ scale: 0.9 }}
             onClick={suBack}
-            style={{
-              display: 'flex', alignItems: 'center', gap: 4,
-              background: 'none', border: 'none', cursor: 'pointer',
-              color: 'var(--text-secondary)', fontSize: 14,
-            }}
-          >
-            <ArrowLeft size={16} />
-            {t('common.back')}
-          </motion.button>
-        ) : tab === 'signin' && siShowPin ? (
-          <motion.button
-            whileTap={{ scale: 0.9 }}
-            onClick={() => setSiShowPin(false)}
             style={{
               display: 'flex', alignItems: 'center', gap: 4,
               background: 'none', border: 'none', cursor: 'pointer',
@@ -208,70 +208,86 @@ export function AuthPage() {
         <AnimatePresence mode="wait">
           {tab === 'signin' ? (
             <motion.div key="signin" {...slide} style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
-              <AnimatePresence mode="wait">
-                {!siShowPin ? (
-                  <motion.div
-                    key="si-name"
-                    {...slide}
-                    style={{ display: 'flex', flexDirection: 'column', gap: 20, flex: 1 }}
+              <motion.div
+                key={siShake}
+                {...(siShake > 0 ? shake : {})}
+                style={{ display: 'flex', flexDirection: 'column', gap: 16, flex: 1 }}
+              >
+                <div style={{ marginBottom: 4 }}>
+                  <h2 style={{ fontFamily: 'Outfit, sans-serif', fontSize: 22, fontWeight: 700, marginBottom: 4 }}>
+                    {t('auth.welcomeBack')}
+                  </h2>
+                  <p style={{ fontSize: 14, color: 'var(--text-tertiary)' }}>
+                    {t('auth.signIn')}
+                  </p>
+                </div>
+
+                {/* Name */}
+                <input
+                  type="text"
+                  value={siName}
+                  onChange={e => { setSiName(e.target.value); setSiError(false); }}
+                  onKeyDown={e => e.key === 'Enter' && siName.trim() && pwRef.current?.focus()}
+                  placeholder={t('auth.namePlaceholder')}
+                  className="input-field"
+                  autoFocus
+                  autoComplete="name"
+                  style={{ fontSize: 18 }}
+                />
+
+                {/* Password with show/hide */}
+                <div style={{ position: 'relative' }}>
+                  <input
+                    ref={pwRef}
+                    type={siShowPw ? 'text' : 'password'}
+                    value={siPassword}
+                    onChange={e => { setSiPassword(e.target.value); setSiError(false); }}
+                    onKeyDown={e => e.key === 'Enter' && handleSignIn()}
+                    placeholder={t('auth.passwordPlaceholder')}
+                    className="input-field"
+                    autoComplete="current-password"
+                    style={{
+                      fontSize: 18,
+                      paddingRight: 52,
+                      borderColor: siError ? 'var(--accent-coral)' : undefined,
+                      boxShadow: siError ? '0 0 0 2px rgba(255,107,107,0.25)' : undefined,
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setSiShowPw(v => !v)}
+                    style={{
+                      position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)',
+                      background: 'none', border: 'none', cursor: 'pointer', padding: 4,
+                      color: 'var(--text-tertiary)', display: 'flex', alignItems: 'center',
+                    }}
+                    tabIndex={-1}
                   >
-                    <div>
-                      <h2 style={{ fontFamily: 'Outfit, sans-serif', fontSize: 22, fontWeight: 700, marginBottom: 4 }}>
-                        {t('auth.welcomeBack')}
-                      </h2>
-                      <p style={{ fontSize: 14, color: 'var(--text-tertiary)' }}>
-                        {t('auth.namePlaceholder')}
-                      </p>
-                    </div>
-                    <input
-                      type="text"
-                      value={siName}
-                      onChange={e => setSiName(e.target.value)}
-                      onKeyDown={e => e.key === 'Enter' && siName.trim() && setSiShowPin(true)}
-                      placeholder={t('auth.namePlaceholder')}
-                      className="input-field"
-                      autoFocus
-                      autoComplete="name"
-                      style={{ fontSize: 18 }}
-                    />
-                    <motion.button
-                      whileTap={{ scale: 0.97 }}
-                      className="btn-primary"
-                      onClick={() => setSiShowPin(true)}
-                      disabled={!siName.trim()}
-                      style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
-                    >
-                      {t('auth.continue')}
-                      <ArrowRight size={18} />
-                    </motion.button>
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key="si-pin"
-                    {...slide}
-                    style={{ display: 'flex', flexDirection: 'column', gap: 24, flex: 1 }}
+                    {siShowPw ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+
+                {siError && (
+                  <motion.p
+                    initial={{ opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    style={{ fontSize: 13, color: 'var(--accent-coral)', margin: '-4px 0 0', paddingLeft: 4 }}
                   >
-                    <div>
-                      <h2 style={{ fontFamily: 'Outfit, sans-serif', fontSize: 22, fontWeight: 700, marginBottom: 4 }}>
-                        {t('auth.signIn')}, {siName}
-                      </h2>
-                      <p style={{ fontSize: 14, color: 'var(--text-tertiary)' }}>
-                        {t('auth.pinHint')}
-                      </p>
-                    </div>
-                    <PINPad
-                      label={t('auth.pinHint')}
-                      onComplete={handleSignIn}
-                      error={siPinError}
-                    />
-                    {siLoading && (
-                      <p style={{ textAlign: 'center', fontSize: 13, color: 'var(--text-tertiary)' }}>
-                        {t('common.loading')}
-                      </p>
-                    )}
-                  </motion.div>
+                    {t('auth.wrongPin')}
+                  </motion.p>
                 )}
-              </AnimatePresence>
+
+                <motion.button
+                  whileTap={{ scale: 0.97 }}
+                  className="btn-primary"
+                  onClick={handleSignIn}
+                  disabled={!siName.trim() || !siPassword.trim() || siLoading}
+                  style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 4 }}
+                >
+                  {siLoading ? t('common.loading') : t('auth.signIn')}
+                  {!siLoading && <ArrowRight size={18} />}
+                </motion.button>
+              </motion.div>
             </motion.div>
           ) : (
             <motion.div key="signup" {...slide} style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>

@@ -206,7 +206,8 @@
     "confirmPin": "Подтвердить PIN",
     "pinMismatch": "PIN-коды не совпадают — попробуйте снова",
     "registering": "Создание аккаунта...",
-    "welcome": "Добро пожаловать в Qayğı AI!"
+    "welcome": "Добро пожаловать в Qayğı AI!",
+    "passwordPlaceholder": "Введите PIN / пароль"
   },
   "onboarding": {
     "skip": "Пропустить",

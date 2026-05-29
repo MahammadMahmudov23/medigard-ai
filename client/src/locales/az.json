@@ -206,7 +206,8 @@
     "confirmPin": "PINi təsdiqlə",
     "pinMismatch": "PIN-lər uyğun gəlmir — yenidən cəhd edin",
     "registering": "Hesab yaradılır...",
-    "welcome": "Qayğı AI-a xoş gəldiniz!"
+    "welcome": "Qayğı AI-a xoş gəldiniz!",
+    "passwordPlaceholder": "PIN / şifrənizi daxil edin"
   },
   "onboarding": {
     "skip": "Keç",
