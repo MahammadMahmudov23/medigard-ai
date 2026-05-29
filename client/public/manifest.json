@@ -2,8 +2,8 @@
   "name": "Qayğı",
   "short_name": "Qayğı",
   "description": "Your intelligent medication companion — reminders, interactions, and Leyla AI nurse",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "/app",
+  "scope": "/app",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#0A0E1A",
@@ -27,14 +27,14 @@
       "name": "Take Medication",
       "short_name": "Take",
       "description": "Open today's medication schedule",
-      "url": "/",
+      "url": "/app",
       "icons": [{ "src": "/icons/icon-96.png", "sizes": "96x96" }]
     },
     {
       "name": "Ask Leyla",
       "short_name": "Leyla",
       "description": "Chat with your AI nurse",
-      "url": "/?leyla=open",
+      "url": "/app?leyla=open",
       "icons": [{ "src": "/icons/icon-96.png", "sizes": "96x96" }]
     }
   ]

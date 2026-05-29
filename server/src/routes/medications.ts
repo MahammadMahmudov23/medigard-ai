@@ -37,7 +37,7 @@ router.get('/', (req: AuthRequest, res: Response): void => {
 router.post('/', (req: AuthRequest, res: Response): void => {
   const { name, generic_name, dosage, form, color, shape, instructions, start_date, end_date, schedules, current_quantity, refill_quantity } = req.body;
 
-  console.log('[POST /medications] body:', JSON.stringify({ name, dosage, form, start_date, scheduleCount: schedules?.length }));
+  console.log('[POST /medications] userId:', req.userId, 'body:', JSON.stringify({ name, dosage, form, start_date, scheduleCount: schedules?.length }));
 
   if (!name || !dosage || !form || !start_date) {
     res.status(400).json({ error: 'name, dosage, form, and start_date are required' });
@@ -46,6 +46,14 @@ router.post('/', (req: AuthRequest, res: Response): void => {
 
   try {
     const db = getDb();
+
+    // Verify the user actually exists (stale JWT after DB reset causes FOREIGN KEY failure)
+    const userExists = db.prepare('SELECT id FROM users WHERE id = ?').get(req.userId);
+    if (!userExists) {
+      console.warn('[POST /medications] stale JWT — userId', req.userId, 'not in DB');
+      res.status(401).json({ error: 'SESSION_EXPIRED' });
+      return;
+    }
     const insertMed = db.prepare(`
       INSERT INTO medications (user_id, name, generic_name, dosage, form, color, shape, instructions, start_date, end_date, current_quantity, refill_quantity)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)

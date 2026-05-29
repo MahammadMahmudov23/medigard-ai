@@ -21,7 +21,7 @@ api.interceptors.response.use(
     if (err.response?.status === 401) {
       localStorage.removeItem('qaygi_token');
       localStorage.removeItem('qaygi_user');
-      window.location.href = '/login';
+      window.location.href = '/app/login';
     }
     return Promise.reject(err);
   }

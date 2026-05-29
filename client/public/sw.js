@@ -1,9 +1,10 @@
-const CACHE_VERSION = 'v3';
+const CACHE_VERSION = 'v4';
 const CACHE_STATIC = `qaygi-static-${CACHE_VERSION}`;
 const CACHE_PAGES  = `qaygi-pages-${CACHE_VERSION}`;
 
 const PRECACHE = [
-  '/',
+  '/app',
+  '/landing.html',
   '/offline.html',
   '/manifest.json',
   '/icons/icon-192.png',
@@ -55,7 +56,7 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(async () => {
-          const cached = await caches.match(request) || await caches.match('/');
+          const cached = await caches.match(request) || await caches.match('/app');
           return cached || caches.match('/offline.html');
         })
     );

@@ -92,7 +92,7 @@ function AuthenticatedApp() {
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
+      <BrowserRouter basename="/app">
         <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/login" element={<AuthPage />} />
