@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Plus, ChevronRight, Clock, HelpCircle } from 'lucide-react';
-import { scheduleApi, analyticsApi } from '../services/api';
+import { scheduleApi, analyticsApi, medicationsApi } from '../services/api';
 import { PillCard } from '../components/PillCard';
 import { AdherenceRing } from '../components/AdherenceRing';
 import { HowItWorks } from '../components/HowItWorks';
@@ -24,6 +24,89 @@ interface ScheduleItem {
   dose_log_id?: number;
   status: 'pending' | 'taken' | 'skipped' | 'missed';
   taken_time?: string;
+}
+
+type TimeGroup = { label: string; emoji: string; items: ScheduleItem[] };
+
+function getTimeGroup(time: string): 'morning' | 'afternoon' | 'evening' | 'night' {
+  const [h] = time.split(':').map(Number);
+  if (h >= 6 && h < 12) return 'morning';
+  if (h >= 12 && h < 18) return 'afternoon';
+  if (h >= 18 && h < 23) return 'evening';
+  return 'night';
+}
+
+const GROUP_META = {
+  morning:   { label: 'Morning',   emoji: '🌅' },
+  afternoon: { label: 'Afternoon', emoji: '☀️'  },
+  evening:   { label: 'Evening',   emoji: '🌙'  },
+  night:     { label: 'Night',     emoji: '⭐'  },
+} as const;
+
+function TimeGroupedSchedule({
+  schedule, onTake, onSkip,
+}: {
+  schedule: ScheduleItem[];
+  onTake: (item: ScheduleItem) => void;
+  onSkip: (id: number) => void;
+}) {
+  const order: Array<keyof typeof GROUP_META> = ['morning', 'afternoon', 'evening', 'night'];
+  const groups: TimeGroup[] = order
+    .map(key => ({
+      label: GROUP_META[key].label,
+      emoji: GROUP_META[key].emoji,
+      items: schedule
+        .filter(s => getTimeGroup(s.time_of_day) === key)
+        .sort((a, b) => a.time_of_day.localeCompare(b.time_of_day)),
+    }))
+    .filter(g => g.items.length > 0);
+
+  return (
+    <motion.div
+      initial="hidden"
+      animate="visible"
+      variants={{ visible: { transition: { staggerChildren: 0.05 } }, hidden: {} }}
+      style={{ display: 'flex', flexDirection: 'column', gap: 20 }}
+    >
+      {groups.map(group => (
+        <div key={group.label}>
+          <div style={{
+            display: 'flex', alignItems: 'center', gap: 7,
+            marginBottom: 8, paddingLeft: 4,
+          }}>
+            <span style={{ fontSize: 16 }}>{group.emoji}</span>
+            <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-tertiary)', letterSpacing: '0.07em', textTransform: 'uppercase' }}>
+              {group.label}
+            </span>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {group.items.map(item => (
+              <motion.div
+                key={item.schedule_id}
+                variants={{
+                  hidden: { opacity: 0, y: 14 },
+                  visible: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 420, damping: 30 } },
+                }}
+              >
+                <PillCard
+                  name={item.medication_name}
+                  dosage={item.dosage}
+                  form={item.form}
+                  color={item.color}
+                  timeOfDay={item.time_of_day}
+                  withFood={!!item.with_food}
+                  status={item.status}
+                  instructions={item.instructions}
+                  onTake={() => onTake(item)}
+                  onSkip={() => item.dose_log_id && onSkip(item.dose_log_id)}
+                />
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </motion.div>
+  );
 }
 
 function useCountdown(targetTime: string | undefined) {
@@ -93,6 +176,11 @@ export function HomePage() {
   const { data: weekData } = useQuery({
     queryKey: ['adherence-week'],
     queryFn: () => analyticsApi.adherence(7).then(r => r.data),
+  });
+
+  const { data: medications } = useQuery({
+    queryKey: ['medications'],
+    queryFn: () => medicationsApi.list().then(r => r.data as Array<{ id: number }>),
   });
 
   const takeMutation = useMutation({
@@ -346,7 +434,8 @@ export function HomePage() {
               <div key={i} className="skeleton" style={{ height: 88, borderRadius: 20 }} />
             ))}
           </div>
-        ) : !schedule?.length ? (
+        ) : !schedule?.length && !medications?.length ? (
+          /* No medications at all → prompt to add first */
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -368,39 +457,27 @@ export function HomePage() {
               {t('medications.add')}
             </motion.button>
           </motion.div>
-        ) : (
+        ) : !schedule?.length ? (
+          /* Medications exist but nothing scheduled today */
           <motion.div
-            initial="hidden"
-            animate="visible"
-            variants={{
-              visible: { transition: { staggerChildren: 0.06 } },
-              hidden: {},
-            }}
-            style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            style={{ textAlign: 'center', padding: '48px 24px' }}
           >
-            {schedule.map(item => (
-              <motion.div
-                key={item.schedule_id}
-                variants={{
-                  hidden: { opacity: 0, y: 16 },
-                  visible: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 400, damping: 28 } },
-                }}
-              >
-                <PillCard
-                  name={item.medication_name}
-                  dosage={item.dosage}
-                  form={item.form}
-                  color={item.color}
-                  timeOfDay={item.time_of_day}
-                  withFood={!!item.with_food}
-                  status={item.status}
-                  instructions={item.instructions}
-                  onTake={() => handleTake(item)}
-                  onSkip={() => item.dose_log_id && skipMutation.mutate(item.dose_log_id)}
-                />
-              </motion.div>
-            ))}
+            <div style={{ fontSize: 48, marginBottom: 12 }}>✅</div>
+            <p style={{ fontSize: 17, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 6 }}>
+              {t('home.noPending')}
+            </p>
+            <p style={{ fontSize: 14, color: 'var(--text-tertiary)' }}>
+              {t('home.noPendingSubtitle')}
+            </p>
           </motion.div>
+        ) : (
+          <TimeGroupedSchedule
+            schedule={schedule}
+            onTake={handleTake}
+            onSkip={(id) => skipMutation.mutate(id)}
+          />
         )}
       </div>
 
