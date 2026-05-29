@@ -153,9 +153,8 @@ export function HomePage() {
   const [confirmDose, setConfirmDose] = useState<ScheduleItem | null>(null);
   const [showGuide, setShowGuide] = useState(false);
 
-  useEffect(() => {
-    scheduleApi.generateToday().catch(() => {});
-  }, []);
+  // generateToday() is no longer called separately — GET /schedule/today
+  // now auto-creates pending entries inline, eliminating the race condition.
 
   const { data: schedule, isLoading } = useQuery<ScheduleItem[]>({
     queryKey: ['schedule-today'],

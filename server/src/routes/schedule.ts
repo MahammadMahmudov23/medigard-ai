@@ -6,20 +6,63 @@ import { getMissedDoseAdvice } from '../services/missedDoseAdvice';
 const router = Router();
 router.use(authenticate);
 
-function getTodayDateStr(): string {
-  return new Date().toISOString().split('T')[0];
+// Baku is UTC+4. Derive "today" using the UTC offset so the date is always
+// correct even when Railway runs in UTC.
+function getBakuDateStr(): string {
+  const BAKU_OFFSET_MS = 4 * 60 * 60 * 1000;
+  return new Date(Date.now() + BAKU_OFFSET_MS).toISOString().split('T')[0];
 }
 
-function getCurrentDayOfWeek(): number {
-  const day = new Date().getDay();
+function getBakuDayOfWeek(): number {
+  const BAKU_OFFSET_MS = 4 * 60 * 60 * 1000;
+  const day = new Date(Date.now() + BAKU_OFFSET_MS).getUTCDay();
   return day === 0 ? 7 : day;
 }
 
+// Keep the old names as aliases so generate-today still works
+function getTodayDateStr(): string { return getBakuDateStr(); }
+function getCurrentDayOfWeek(): number { return getBakuDayOfWeek(); }
+
 router.get('/today', (req: AuthRequest, res: Response): void => {
   const db = getDb();
-  const today = getTodayDateStr();
-  const dayOfWeek = getCurrentDayOfWeek();
+  const today = getBakuDateStr();
+  const dayOfWeek = getBakuDayOfWeek();
 
+  // ── Step 1: auto-generate missing pending dose_log entries ────────────────
+  // This replaces the fire-and-forget generateToday() call on the frontend
+  // and eliminates the race condition.
+  const activeSchedules = db.prepare(`
+    SELECT s.id as schedule_id, s.medication_id, s.time_of_day, s.days_of_week
+    FROM schedules s
+    JOIN medications m ON m.id = s.medication_id
+    WHERE m.user_id = ?
+      AND m.is_active = 1
+      AND s.is_active = 1
+      AND (m.end_date IS NULL OR m.end_date >= ?)
+      AND m.start_date <= ?
+  `).all(req.userId, today, today) as Array<{
+    schedule_id: number; medication_id: number; time_of_day: string; days_of_week: string;
+  }>;
+
+  const insertDose = db.prepare(`
+    INSERT INTO dose_log (medication_id, schedule_id, scheduled_time, status)
+    SELECT ?, ?, ?, 'pending'
+    WHERE NOT EXISTS (
+      SELECT 1 FROM dose_log
+      WHERE schedule_id = ? AND DATE(scheduled_time) = ?
+    )
+  `);
+
+  for (const s of activeSchedules) {
+    const days = s.days_of_week.split(',').map((d: string) => d.trim());
+    if (!days.includes(String(dayOfWeek))) continue;
+    const scheduledTime = `${today}T${s.time_of_day}:00`;
+    insertDose.run(s.medication_id, s.schedule_id, scheduledTime, s.schedule_id, today);
+  }
+
+  // ── Step 2: fetch the complete schedule for today ─────────────────────────
+  // Use WHERE (not HAVING) for the day-of-week filter — HAVING without GROUP BY
+  // evaluates once for the whole result set in SQLite, not per row.
   const scheduleItems = db.prepare(`
     SELECT
       s.id as schedule_id,
@@ -43,7 +86,7 @@ router.get('/today', (req: AuthRequest, res: Response): void => {
       AND s.is_active = 1
       AND (m.end_date IS NULL OR m.end_date >= ?)
       AND m.start_date <= ?
-    HAVING (instr(',' || s.days_of_week || ',', ',' || ? || ',') > 0)
+      AND (instr(',' || s.days_of_week || ',', ',' || ? || ',') > 0)
     ORDER BY s.time_of_day
   `).all(today, req.userId, today, today, dayOfWeek);
 
