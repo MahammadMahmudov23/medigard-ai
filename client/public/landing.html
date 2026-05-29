@@ -45,17 +45,70 @@
     nav {
       position: fixed; top: 0; left: 0; right: 0; z-index: 100;
       display: flex; align-items: center; justify-content: space-between;
-      padding: 16px 24px;
-      background: rgba(8,12,24,0.85);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border-bottom: 1px solid var(--border);
+      padding: 0 40px;
+      height: 68px;
+      background: rgba(8,12,24,0.7);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
     }
-    .nav-logo { display: flex; align-items: center; gap: 10px; }
-    .nav-logo span { font-family: 'Outfit', sans-serif; font-size: 22px; font-weight: 800; background: linear-gradient(135deg, var(--primary), var(--sky)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-    .nav-pill { font-size: 11px; padding: 3px 8px; border-radius: 20px; background: rgba(124,106,247,0.15); border: 1px solid rgba(124,106,247,0.3); color: var(--primary); font-weight: 600; }
-    .nav-cta { padding: 10px 22px; border-radius: 12px; background: linear-gradient(135deg, var(--primary), var(--sky)); color: #fff; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 14px; cursor: pointer; transition: opacity .2s, transform .15s; border: none; }
-    .nav-cta:hover { opacity: .9; transform: translateY(-1px); }
+
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      cursor: pointer; user-select: none;
+    }
+    .nav-logo-icon { font-size: 22px; }
+    .nav-logo-text {
+      font-family: 'Outfit', sans-serif; font-size: 20px; font-weight: 800;
+      background: linear-gradient(135deg, var(--primary), var(--sky));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      letter-spacing: -0.3px;
+    }
+    .nav-pill {
+      font-size: 10px; padding: 2px 8px; border-radius: 20px;
+      background: rgba(124,106,247,0.12); border: 1px solid rgba(124,106,247,0.25);
+      color: var(--primary); font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
+    }
+
+    /* Middle nav links */
+    .nav-links {
+      display: flex; align-items: center; gap: 4px;
+      position: absolute; left: 50%; transform: translateX(-50%);
+    }
+    .nav-link {
+      position: relative; padding: 8px 14px;
+      font-size: 14px; font-weight: 500; color: var(--text2);
+      border-radius: 8px;
+      transition: color .2s;
+      white-space: nowrap;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute; bottom: 2px; left: 14px; right: 14px;
+      height: 1px;
+      background: linear-gradient(90deg, var(--primary), var(--sky));
+      transform: scaleX(0); transform-origin: center;
+      transition: transform .25s cubic-bezier(.4,0,.2,1);
+      border-radius: 1px;
+    }
+    .nav-link:hover { color: var(--text); }
+    .nav-link:hover::after { transform: scaleX(1); }
+
+    /* Right side */
+    .nav-right { display: flex; align-items: center; gap: 12px; }
+
+    .nav-cta {
+      display: flex; align-items: center; gap: 7px;
+      padding: 10px 20px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--sky));
+      color: #fff; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 14px;
+      cursor: pointer; border: none;
+      transition: transform .15s, box-shadow .2s;
+      box-shadow: 0 4px 20px rgba(124,106,247,0.3);
+      white-space: nowrap;
+    }
+    .nav-cta:hover { transform: translateY(-1px); box-shadow: 0 6px 28px rgba(124,106,247,0.45); }
+    .nav-cta svg { width:14px;height:14px;stroke:currentColor;stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round; }
 
     /* ── HERO ── */
     .hero {
@@ -115,11 +168,17 @@
     .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(124,106,247,0.45); }
     .btn-ghost {
       padding: 16px 32px; border-radius: 16px;
-      background: rgba(255,255,255,0.05); border: 1px solid var(--border);
-      color: var(--text); font-family: 'Outfit', sans-serif; font-size: 17px; font-weight: 600;
-      cursor: pointer; transition: background .2s;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--text2); font-family: 'Outfit', sans-serif; font-size: 17px; font-weight: 600;
+      cursor: pointer;
+      transition: background .2s, color .2s, border-color .2s;
     }
-    .btn-ghost:hover { background: rgba(255,255,255,0.09); }
+    .btn-ghost:hover {
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      border-color: rgba(255,255,255,0.18);
+    }
 
     /* Phone mockup */
     .phone-wrap {
@@ -284,15 +343,55 @@
     footer {
       background: var(--surface);
       border-top: 1px solid var(--border);
-      padding: 40px 24px;
-      text-align: center;
+      padding: 56px 40px 36px;
     }
-    .footer-logo { font-family:'Outfit',sans-serif; font-size:22px; font-weight:800; background:linear-gradient(135deg,var(--primary),var(--sky));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text; margin-bottom:8px; }
-    .footer-meta { font-size:13px; color: var(--text3); margin-bottom:24px; }
-    .footer-links { display:flex; gap:24px; justify-content:center; flex-wrap:wrap; margin-bottom:24px; }
-    .footer-links a { font-size:13px; color: var(--text2); transition: color .2s; }
-    .footer-links a:hover { color: var(--text); }
-    .footer-copy { font-size:12px; color: var(--text3); }
+    .footer-inner {
+      max-width: 1100px; margin: 0 auto;
+      display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 40px;
+      margin-bottom: 48px;
+    }
+    @media (max-width: 768px) {
+      .footer-inner { grid-template-columns: 1fr 1fr; gap: 32px; }
+    }
+    @media (max-width: 480px) {
+      .footer-inner { grid-template-columns: 1fr; }
+    }
+    .footer-brand .footer-logo {
+      font-family:'Outfit',sans-serif; font-size:22px; font-weight:800;
+      background:linear-gradient(135deg,var(--primary),var(--sky));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+      margin-bottom:10px; display:block;
+    }
+    .footer-brand p { font-size:13px; color:var(--text2); line-height:1.7; max-width:220px; }
+    .footer-col-title {
+      font-family:'Outfit',sans-serif; font-size:11px; font-weight:700;
+      letter-spacing:1.5px; text-transform:uppercase;
+      color:var(--text3); margin-bottom:16px;
+    }
+    .footer-col a {
+      display:block; font-size:14px; color:var(--text2);
+      margin-bottom:10px; position:relative; width:fit-content;
+      transition:color .2s;
+    }
+    .footer-col a::after {
+      content:''; position:absolute; bottom:-1px; left:0; right:0; height:1px;
+      background:linear-gradient(90deg,var(--primary),var(--sky));
+      transform:scaleX(0); transform-origin:left;
+      transition:transform .22s cubic-bezier(.4,0,.2,1);
+    }
+    .footer-col a:hover { color:var(--text); }
+    .footer-col a:hover::after { transform:scaleX(1); }
+    .footer-bottom {
+      max-width:1100px; margin:0 auto;
+      padding-top:24px; border-top:1px solid var(--border);
+      display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;
+    }
+    .footer-copy { font-size:12px; color:var(--text3); }
+    .footer-domain {
+      font-size:13px; font-weight:600;
+      background:linear-gradient(135deg,var(--primary),var(--sky));
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    }
 
     /* ── DIVIDER LINE ── */
     .divider {
@@ -310,11 +409,14 @@
     .reveal { opacity:0; transform:translateY(24px); transition: opacity .6s ease, transform .6s ease; }
     .reveal.visible { opacity:1; transform:none; }
 
-    /* ── MOBILE ── */
+    /* ── MOBILE NAV ── */
+    @media (max-width: 860px) {
+      nav { padding: 0 20px; }
+      .nav-links { display: none; }
+    }
     @media (max-width: 600px) {
       .phone { width: 220px; height: 440px; }
-      nav { padding: 14px 16px; }
-      .nav-links { display: none; }
+      nav { padding: 0 16px; height: 60px; }
     }
   </style>
 </head>
@@ -322,12 +424,24 @@
 
 <!-- ── NAV ── -->
 <nav>
-  <div class="nav-logo">
-    <span>💊</span>
-    <span>Qayğı</span>
+  <a href="/landing" class="nav-logo">
+    <span class="nav-logo-icon">💊</span>
+    <span class="nav-logo-text">Qayğı</span>
     <div class="nav-pill">Beta</div>
+  </a>
+
+  <div class="nav-links">
+    <a href="#features" class="nav-link">Xüsusiyyətlər</a>
+    <a href="#leyla" class="nav-link">Leyla AI</a>
+    <a href="#testimonials" class="nav-link">Rəylər</a>
   </div>
-  <a href="/" class="nav-cta">Tətbiqi aç</a>
+
+  <div class="nav-right">
+    <a href="/" class="nav-cta">
+      Tətbiqi aç
+      <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </a>
+  </div>
 </nav>
 
 <!-- ── HERO ── -->
@@ -461,7 +575,7 @@
 </section>
 
 <!-- ── LEYLA SECTION ── -->
-<div class="leyla-section reveal">
+<div class="leyla-section reveal" id="leyla">
   <div class="leyla-inner">
     <div class="leyla-text-side">
       <div class="section-tag">Leyla AI</div>
@@ -518,7 +632,7 @@
 
 <!-- ── TESTIMONIALS ── -->
 <div class="divider"></div>
-<section class="testimonials reveal">
+<section class="testimonials reveal" id="testimonials">
   <div class="section-tag">İstifadəçilər deyir</div>
   <h2 class="section-title">Bakıdan <span class="gradient-text">real rəylər</span></h2>
 
@@ -571,14 +685,38 @@
 
 <!-- ── FOOTER ── -->
 <footer>
-  <div class="footer-logo">💊 Qayğı</div>
-  <div class="footer-meta">Bakı, Azərbaycan · AI ilə gücləndirilmiş</div>
-  <div class="footer-links">
-    <a href="/">Tətbiq</a>
-    <a href="#features">Xüsusiyyətlər</a>
-    <a href="mailto:salam@qaygi.vercel.app">Əlaqə</a>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="footer-logo">💊 Qayğı</span>
+      <p>Dərmanlarınıza qayğı göstərən ağıllı köməkçi. Bakıda hazırlanıb.</p>
+    </div>
+
+    <div class="footer-col">
+      <div class="footer-col-title">Tətbiq</div>
+      <a href="/">Ana səhifə</a>
+      <a href="#features">Xüsusiyyətlər</a>
+      <a href="#leyla">Leyla AI</a>
+      <a href="#testimonials">Rəylər</a>
+    </div>
+
+    <div class="footer-col">
+      <div class="footer-col-title">Dəstək</div>
+      <a href="mailto:salam@qaygi.app">Bizimlə əlaqə</a>
+      <a href="/">Tətbiqi yüklə</a>
+    </div>
+
+    <div class="footer-col">
+      <div class="footer-col-title">Dil</div>
+      <a href="/">Azərbaycan</a>
+      <a href="/">Русский</a>
+      <a href="/">English</a>
+    </div>
   </div>
-  <div class="footer-copy">© 2025 Qayğı · Bütün hüquqlar qorunur · <a href="https://qaygi.vercel.app" style="color:var(--primary)">qaygi.vercel.app</a></div>
+
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2025 Qayğı · Bakı, Azərbaycan · Bütün hüquqlar qorunur</span>
+    <a href="https://qaygi.vercel.app" class="footer-domain">qaygi.vercel.app</a>
+  </div>
 </footer>
 
 <script>
