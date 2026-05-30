@@ -52,19 +52,15 @@ app.use('/api/admin', adminRouter);
 app.use('/api/care', careRouter);
 
 app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok', timestamp: new Date().toISOString() });
-});
-
-app.get('/api/debug-paths', (_req, res) => {
-  const fs2 = require('fs');
   const pub = path.join(__dirname, '../public');
-  const files = fs2.existsSync(pub) ? fs2.readdirSync(pub) : [];
+  const hasPublic = require('fs').existsSync(pub);
   res.json({
+    status: 'ok',
+    timestamp: new Date().toISOString(),
     __dirname,
     publicPath: pub,
-    publicExists: fs2.existsSync(pub),
-    publicFiles: files,
-    cwd: process.cwd(),
+    publicExists: hasPublic,
+    publicFiles: hasPublic ? require('fs').readdirSync(pub) : [],
   });
 });
 
