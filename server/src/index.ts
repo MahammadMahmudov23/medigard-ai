@@ -55,6 +55,19 @@ app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
+app.get('/api/debug-paths', (_req, res) => {
+  const fs2 = require('fs');
+  const pub = path.join(__dirname, '../public');
+  const files = fs2.existsSync(pub) ? fs2.readdirSync(pub) : [];
+  res.json({
+    __dirname,
+    publicPath: pub,
+    publicExists: fs2.existsSync(pub),
+    publicFiles: files,
+    cwd: process.cwd(),
+  });
+});
+
 // ── Serve client build (Railway hosting) ──────────────────────────────────────
 // When SERVE_CLIENT=true or client build exists, serve the React SPA + landing page.
 // This makes the Railway URL fully self-contained (no Vercel needed).
