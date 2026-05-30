@@ -1,6 +1,10 @@
 import axios from 'axios';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+// Use ?? (not ||) so VITE_API_URL='' (Railway same-origin) isn't overridden by fallback
+// undefined → local dev fallback; '' → Railway same-origin; 'https://...' → Vercel→Railway
+const API_URL: string = import.meta.env.VITE_API_URL !== undefined
+  ? import.meta.env.VITE_API_URL
+  : 'http://localhost:3001';
 
 export const api = axios.create({
   baseURL: `${API_URL}/api`,

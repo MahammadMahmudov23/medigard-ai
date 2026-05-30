@@ -55,6 +55,34 @@ app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
+// ── Serve client build (Railway hosting) ──────────────────────────────────────
+// When SERVE_CLIENT=true or client build exists, serve the React SPA + landing page.
+// This makes the Railway URL fully self-contained (no Vercel needed).
+const clientBuildPath = path.join(__dirname, '../public');
+const fs = require('fs');
+if (fs.existsSync(clientBuildPath)) {
+  // Static assets (JS/CSS/icons/fonts/etc.)
+  app.use(express.static(clientBuildPath, { index: false }));
+
+  // React SPA — serve app.html for all /app routes
+  app.get('/app', (_req, res) => {
+    res.sendFile(path.join(clientBuildPath, 'app.html'));
+  });
+  app.get('/app/*', (_req, res) => {
+    res.sendFile(path.join(clientBuildPath, 'app.html'));
+  });
+
+  // Landing page at root (and /landing alias)
+  app.get('/landing', (_req, res) => {
+    res.sendFile(path.join(clientBuildPath, 'index.html'));
+  });
+  app.get('/', (_req, res) => {
+    res.sendFile(path.join(clientBuildPath, 'index.html'));
+  });
+
+  console.log('Serving client build from', clientBuildPath);
+}
+
 app.use((err: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   console.error(err.stack);
   res.status(500).json({ error: 'Internal server error' });
