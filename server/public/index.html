@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Qayğı — Ağıllı Dərman Köməkçiniz</title>
+  <meta name="description" content="Dərmanlarınızı heç vaxt unutmayın. AI tibb bacısı Leyla Bakıda apteklər tapır, dərman qarşılıqlı təsirini yoxlayır." />
+  <meta name="theme-color" content="#4FC3F7" />
+  <meta property="og:title" content="Qayğı — Smart Medication Manager" />
+  <meta property="og:description" content="AI nurse Leyla helps you manage medications and find pharmacies in Baku. Free forever." />
+  <meta property="og:url" content="https://qaygi.vercel.app/" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Qayğı — Smart Medication Manager" />
+  <meta name="twitter:description" content="Never miss your medications. AI nurse Leyla finds pharmacies in Baku." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #080c18;
+      --bg2: #0d1428;
+      --surface: #111827;
+      --surface2: #1a2235;
+      --border: rgba(255,255,255,0.07);
+      --primary: #7C6AF7;
+      --mint: #34D399;
+      --sky: #4FC3F7;
+      --coral: #FF6B6B;
+      --gold: #FFB74D;
+      --text: #F0F4FF;
+      --text2: #8892A4;
+      --text3: #4a5568;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    h1,h2,h3,h4 { font-family: 'Outfit', sans-serif; }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 40px;
+      height: 68px;
+      background: rgba(8,12,24,0.7);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      cursor: pointer; user-select: none;
+    }
+    .nav-logo-icon { font-size: 22px; }
+    .nav-logo-text {
+      font-family: 'Outfit', sans-serif; font-size: 20px; font-weight: 800;
+      background: linear-gradient(135deg, var(--primary), var(--sky));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      letter-spacing: -0.3px;
+    }
+    .nav-pill {
+      font-size: 10px; padding: 2px 8px; border-radius: 20px;
+      background: rgba(124,106,247,0.12); border: 1px solid rgba(124,106,247,0.25);
+      color: var(--primary); font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
+    }
+
+    /* Middle nav links */
+    .nav-links {
+      display: flex; align-items: center; gap: 4px;
+      position: absolute; left: 50%; transform: translateX(-50%);
+    }
+    .nav-link {
+      position: relative; padding: 8px 14px;
+      font-size: 14px; font-weight: 500; color: var(--text2);
+      border-radius: 8px;
+      transition: color .2s;
+      white-space: nowrap;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute; bottom: 2px; left: 14px; right: 14px;
+      height: 1px;
+      background: linear-gradient(90deg, var(--primary), var(--sky));
+      transform: scaleX(0); transform-origin: center;
+      transition: transform .25s cubic-bezier(.4,0,.2,1);
+      border-radius: 1px;
+    }
+    .nav-link:hover { color: var(--text); }
+    .nav-link:hover::after { transform: scaleX(1); }
+
+    /* Right side */
+    .nav-right { display: flex; align-items: center; gap: 12px; }
+
+    .nav-cta {
+      display: flex; align-items: center; gap: 7px;
+      padding: 10px 20px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--sky));
+      color: #fff; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 14px;
+      cursor: pointer; border: none;
+      transition: transform .15s, box-shadow .2s;
+      box-shadow: 0 4px 20px rgba(124,106,247,0.3);
+      white-space: nowrap;
+    }
+    .nav-cta:hover { transform: translateY(-1px); box-shadow: 0 6px 28px rgba(124,106,247,0.45); }
+    .nav-cta svg { width:14px;height:14px;stroke:currentColor;stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100svh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 120px 24px 80px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-glow {
+      position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(124,106,247,0.18) 0%, transparent 70%),
+                  radial-gradient(ellipse 60% 40% at 80% 60%, rgba(79,195,247,0.10) 0%, transparent 60%);
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 16px; border-radius: 100px;
+      background: rgba(124,106,247,0.12); border: 1px solid rgba(124,106,247,0.25);
+      font-size: 13px; color: var(--primary); font-weight: 600;
+      margin-bottom: 28px; position: relative; z-index: 1;
+      animation: fadeUp .6s ease both;
+    }
+    .hero-badge::before { content: '●'; font-size: 8px; animation: pulse 2s infinite; color: var(--mint); }
+    @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:.3; } }
+
+    h1.hero-title {
+      font-size: clamp(44px, 10vw, 88px);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -2px;
+      position: relative; z-index: 1;
+      animation: fadeUp .6s .1s ease both;
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--sky) 50%, var(--mint) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .hero-sub {
+      font-size: clamp(17px, 3vw, 22px); color: var(--text2); max-width: 580px;
+      line-height: 1.65; margin: 20px auto 0;
+      position: relative; z-index: 1;
+      animation: fadeUp .6s .2s ease both;
+    }
+    .hero-actions {
+      display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;
+      margin-top: 40px; position: relative; z-index: 1;
+      animation: fadeUp .6s .3s ease both;
+    }
+    .btn-primary {
+      padding: 16px 32px; border-radius: 16px; border: none;
+      background: linear-gradient(135deg, var(--primary), var(--sky));
+      color: #fff; font-family: 'Outfit', sans-serif; font-size: 17px; font-weight: 700;
+      cursor: pointer; transition: transform .15s, box-shadow .2s;
+      box-shadow: 0 8px 30px rgba(124,106,247,0.35);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(124,106,247,0.45); }
+    .btn-ghost {
+      padding: 16px 32px; border-radius: 16px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--text2); font-family: 'Outfit', sans-serif; font-size: 17px; font-weight: 600;
+      cursor: pointer;
+      transition: background .2s, color .2s, border-color .2s;
+    }
+    .btn-ghost:hover {
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      border-color: rgba(255,255,255,0.18);
+    }
+
+    /* Phone mockup */
+    .phone-wrap {
+      margin-top: 64px; position: relative; z-index: 1;
+      animation: fadeUp .7s .4s ease both;
+    }
+    .phone {
+      width: 260px; height: 520px; border-radius: 40px;
+      background: var(--surface2);
+      border: 2px solid rgba(124,106,247,0.3);
+      box-shadow: 0 40px 100px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.05), inset 0 0 60px rgba(124,106,247,0.04);
+      margin: 0 auto;
+      overflow: hidden;
+      position: relative;
+    }
+    .phone-notch {
+      width: 80px; height: 22px; border-radius: 0 0 14px 14px;
+      background: var(--bg); margin: 0 auto;
+    }
+    .phone-screen {
+      padding: 12px 14px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .phone-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 8px;
+    }
+    .phone-greeting { font-size: 10px; color: var(--text2); }
+    .phone-name { font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 700; }
+    .phone-streak { font-size: 10px; color: var(--gold); background: rgba(255,183,77,0.1); padding: 2px 7px; border-radius: 8px; }
+    .pill-card {
+      background: var(--surface); border-radius: 14px; padding: 10px 12px;
+      border: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10;
+    }
+    .pill-icon { font-size: 18px; }
+    .pill-name { font-size: 11px; font-weight: 600; }
+    .pill-time { font-size: 10px; color: var(--text2); margin-top: 1px; }
+    .pill-btn {
+      margin-left: auto; padding: 4px 10px; border-radius: 8px;
+      background: linear-gradient(135deg, var(--primary), var(--sky));
+      color: #fff; font-size: 10px; font-weight: 700; border: none; cursor: pointer;
+    }
+    .pill-taken {
+      margin-left: auto; padding: 4px 10px; border-radius: 8px;
+      background: rgba(52,211,153,0.15); color: var(--mint);
+      font-size: 10px; font-weight: 600;
+    }
+    .leyla-bubble-wrap {
+      margin-top: 6px; background: var(--surface); border-radius: 12px; padding: 8px 10px;
+      border: 1px solid rgba(124,106,247,0.2);
+      display: flex; gap: 7px; align-items: flex-start;
+    }
+    .leyla-dot { width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(135deg,var(--primary),var(--sky)); display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; }
+    .leyla-text { font-size: 10px; color: var(--text2); line-height: 1.5; }
+    .leyla-text strong { color: var(--text); }
+
+    /* ── STATS ── */
+    .stats {
+      padding: 80px 24px;
+      max-width: 1100px; margin: 0 auto;
+    }
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;
+    }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      padding: 28px 24px; text-align: center;
+      transition: transform .2s, border-color .2s;
+    }
+    .stat-card:hover { transform: translateY(-3px); border-color: rgba(124,106,247,0.3); }
+    .stat-num { font-family: 'Outfit', sans-serif; font-size: 48px; font-weight: 900; line-height: 1; }
+    .stat-label { font-size: 14px; color: var(--text2); margin-top: 8px; }
+
+    /* ── SECTION TITLES ── */
+    .section { padding: 80px 24px; max-width: 1100px; margin: 0 auto; }
+    .section-tag { font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--primary); margin-bottom: 12px; }
+    .section-title { font-size: clamp(28px, 5vw, 48px); font-weight: 800; line-height: 1.15; margin-bottom: 16px; }
+    .section-sub { font-size: 17px; color: var(--text2); max-width: 560px; line-height: 1.7; }
+
+    /* ── FEATURES ── */
+    .features-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px;
+      margin-top: 48px;
+    }
+    .feat-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      padding: 28px 24px;
+      transition: transform .2s, border-color .2s, background .2s;
+    }
+    .feat-card:hover { transform: translateY(-4px); border-color: rgba(124,106,247,0.3); background: var(--surface2); }
+    .feat-icon {
+      width: 52px; height: 52px; border-radius: 16px;
+      display: flex; align-items: center; justify-content: center; font-size: 24px;
+      margin-bottom: 18px;
+    }
+    .feat-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .feat-desc { font-size: 14px; color: var(--text2); line-height: 1.65; }
+
+    /* ── LEYLA DEMO ── */
+    .leyla-section {
+      padding: 80px 24px;
+      background: radial-gradient(ellipse 70% 50% at 50% 50%, rgba(124,106,247,0.08) 0%, transparent 70%);
+    }
+    .leyla-inner { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+    @media (max-width: 768px) { .leyla-inner { grid-template-columns: 1fr; } .leyla-visual { order: -1; } }
+    .chat-window {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 24px;
+      padding: 20px; display: flex; flex-direction: column; gap: 12px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    }
+    .chat-header { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
+    .leyla-avatar-lg { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg,var(--primary),var(--sky)); display:flex;align-items:center;justify-content:center;font-size:18px; }
+    .chat-name { font-family:'Outfit',sans-serif; font-size:15px; font-weight:700; }
+    .chat-status { font-size:12px; color:var(--mint); }
+    .msg { max-width: 82%; border-radius: 16px; padding: 10px 14px; font-size: 14px; line-height: 1.55; }
+    .msg-user { background: linear-gradient(135deg, rgba(124,106,247,0.25), rgba(79,195,247,0.15)); align-self: flex-end; border-radius: 16px 16px 4px 16px; }
+    .msg-leyla { background: var(--surface2); align-self: flex-start; border-radius: 16px 16px 16px 4px; color: var(--text2); }
+    .msg-leyla strong { color: var(--text); }
+    .pharmacy-card {
+      background: var(--bg2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; margin-top: 4px; font-size: 13px;
+    }
+    .pharmacy-name { font-weight: 700; color: var(--text); }
+    .pharmacy-addr { color: var(--text2); font-size: 12px; margin-top: 2px; }
+    .pharmacy-open { font-size: 11px; color: var(--mint); margin-top: 3px; }
+    .messages-wrap { display:flex; flex-direction:column; gap:10px; }
+
+    /* ── TESTIMONIALS ── */
+    .testimonials { padding: 80px 24px; max-width: 1100px; margin: 0 auto; }
+    .testi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 48px; }
+    .testi-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      padding: 28px 24px;
+    }
+    .testi-stars { color: var(--gold); font-size: 18px; margin-bottom: 14px; letter-spacing: 2px; }
+    .testi-text { font-size: 15px; color: var(--text2); line-height: 1.7; font-style: italic; margin-bottom: 18px; }
+    .testi-author { display: flex; align-items: center; gap: 10px; }
+    .testi-avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--surface2); display:flex;align-items:center;justify-content:center;font-size:18px; }
+    .testi-name { font-size: 14px; font-weight: 700; }
+    .testi-role { font-size: 12px; color: var(--text3); }
+
+    /* ── CTA BANNER ── */
+    .cta-banner {
+      margin: 0 24px 80px;
+      border-radius: 32px;
+      background: linear-gradient(135deg, rgba(124,106,247,0.2), rgba(79,195,247,0.12));
+      border: 1px solid rgba(124,106,247,0.25);
+      padding: 64px 32px;
+      text-align: center;
+      position: relative; overflow: hidden;
+    }
+    .cta-banner::before {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(ellipse 60% 60% at 50% 0%, rgba(124,106,247,0.15) 0%, transparent 70%);
+    }
+    .cta-title { font-size: clamp(28px, 5vw, 44px); font-weight: 800; margin-bottom: 16px; position:relative;z-index:1; }
+    .cta-sub { font-size: 17px; color: var(--text2); margin-bottom: 36px; max-width: 480px; margin-left:auto;margin-right:auto; position:relative;z-index:1; }
+    .cta-buttons { display:flex;gap:14px;justify-content:center;flex-wrap:wrap; position:relative;z-index:1; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 56px 40px 36px;
+    }
+    .footer-inner {
+      max-width: 1100px; margin: 0 auto;
+      display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 40px;
+      margin-bottom: 48px;
+    }
+    @media (max-width: 768px) {
+      .footer-inner { grid-template-columns: 1fr 1fr; gap: 32px; }
+    }
+    @media (max-width: 480px) {
+      .footer-inner { grid-template-columns: 1fr; }
+    }
+    .footer-brand .footer-logo {
+      font-family:'Outfit',sans-serif; font-size:22px; font-weight:800;
+      background:linear-gradient(135deg,var(--primary),var(--sky));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+      margin-bottom:10px; display:block;
+    }
+    .footer-brand p { font-size:13px; color:var(--text2); line-height:1.7; max-width:220px; }
+    .footer-col-title {
+      font-family:'Outfit',sans-serif; font-size:11px; font-weight:700;
+      letter-spacing:1.5px; text-transform:uppercase;
+      color:var(--text3); margin-bottom:16px;
+    }
+    .footer-col a {
+      display:block; font-size:14px; color:var(--text2);
+      margin-bottom:10px; position:relative; width:fit-content;
+      transition:color .2s;
+    }
+    .footer-col a::after {
+      content:''; position:absolute; bottom:-1px; left:0; right:0; height:1px;
+      background:linear-gradient(90deg,var(--primary),var(--sky));
+      transform:scaleX(0); transform-origin:left;
+      transition:transform .22s cubic-bezier(.4,0,.2,1);
+    }
+    .footer-col a:hover { color:var(--text); }
+    .footer-col a:hover::after { transform:scaleX(1); }
+    .footer-bottom {
+      max-width:1100px; margin:0 auto;
+      padding-top:24px; border-top:1px solid var(--border);
+      display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;
+    }
+    .footer-copy { font-size:12px; color:var(--text3); }
+    .footer-domain {
+      font-size:13px; font-weight:600;
+      background:linear-gradient(135deg,var(--primary),var(--sky));
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    }
+
+    /* ── DIVIDER LINE ── */
+    .divider {
+      height: 1px; background: var(--border); margin: 0 24px;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(24px); }
+      to { opacity:1; transform:translateY(0); }
+    }
+    .fade-in { animation: fadeUp .6s ease both; }
+
+    /* ── SCROLL REVEAL (JS-driven class) ── */
+    .reveal { opacity:0; transform:translateY(24px); transition: opacity .6s ease, transform .6s ease; }
+    .reveal.visible { opacity:1; transform:none; }
+
+    /* ── LANG SWITCHER ── */
+    .lang-switcher { display: flex; gap: 4px; align-items: center; }
+    .lang-btn {
+      padding: 6px 10px; border-radius: 8px; border: 1px solid transparent;
+      background: none; color: var(--text2); font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all .18s; white-space: nowrap;
+    }
+    .lang-btn.active { background: rgba(124,106,247,0.15); border-color: rgba(124,106,247,0.3); color: var(--primary); }
+    .lang-btn:hover:not(.active) { background: rgba(255,255,255,0.06); color: var(--text); }
+
+    /* ── MOBILE NAV ── */
+    @media (max-width: 860px) {
+      nav { padding: 0 20px; }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 600px) {
+      .phone { width: 220px; height: 440px; }
+      nav { padding: 0 16px; height: 60px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <a href="/landing" class="nav-logo">
+    <span class="nav-logo-icon">💊</span>
+    <span class="nav-logo-text">Qayğı</span>
+    <div class="nav-pill">Beta</div>
+  </a>
+
+  <div class="nav-links">
+    <a href="#features" class="nav-link" data-i18n="nav_features">Xüsusiyyətlər</a>
+    <a href="#leyla" class="nav-link">Leyla AI</a>
+    <a href="#testimonials" class="nav-link" data-i18n="nav_reviews">Rəylər</a>
+  </div>
+
+  <div class="nav-right">
+    <div class="lang-switcher">
+      <button class="lang-btn active" data-lang="az" onclick="setLang('az')">🇦🇿 AZ</button>
+      <button class="lang-btn" data-lang="ru" onclick="setLang('ru')">🇷🇺 RU</button>
+      <button class="lang-btn" data-lang="en" onclick="setLang('en')">🇬🇧 EN</button>
+    </div>
+    <a href="/app" class="nav-cta">
+      <span data-i18n="cta_install_short">Tətbiqi aç</span>
+      <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </a>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-glow"></div>
+
+  <div class="hero-badge" data-i18n="hero_badge">Bakıda işlənib · Azərbaycan, Rus, İngilis dilləri</div>
+
+  <h1 class="hero-title">
+    <span data-i18n="hero_title_line1">Dərmanlarınızı</span><br>
+    <span class="gradient-text" data-i18n="hero_title_line2">heç vaxt unutmayın</span>
+  </h1>
+
+  <p class="hero-sub" data-i18n="hero_sub">
+    Qayğı — AI tibb bacısı Leyla ilə ağıllı dərman köməkçisi.
+    Bakıda apteklər tapır, dərman qarşılıqlı təsirini yoxlayır, vaxtında xatırladır.
+  </p>
+
+  <div class="hero-actions">
+    <a href="/app"><button class="btn-primary" data-i18n="cta_install">📲 Pulsuz quraşdır</button></a>
+    <a href="#features"><button class="btn-ghost" data-i18n="cta_more">Daha ətraflı ↓</button></a>
+  </div>
+
+  <!-- Phone mockup -->
+  <div class="phone-wrap">
+    <div class="phone">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <div class="phone-header">
+          <div>
+            <div class="phone-greeting" data-i18n="phone_greeting">Sabahınız xeyir</div>
+            <div class="phone-name" data-i18n="phone_name">Aytən xanım 👋</div>
+          </div>
+          <div class="phone-streak" data-i18n="phone_streak">🔥 7 gün</div>
+        </div>
+        <div class="pill-card">
+          <div class="pill-icon">💊</div>
+          <div>
+            <div class="pill-name">Metformin 500mg</div>
+            <div class="pill-time" data-i18n="pill1_time">08:00 · Yeməklə</div>
+          </div>
+          <button class="pill-btn" data-i18n="pill_btn">Qəbul et</button>
+        </div>
+        <div class="pill-card">
+          <div class="pill-icon">💊</div>
+          <div>
+            <div class="pill-name">Lisinopril 10mg</div>
+            <div class="pill-time" data-i18n="pill2_time">08:00 · Qəbul edilib</div>
+          </div>
+          <div class="pill-taken" data-i18n="pill2_taken">✓ Qəbul</div>
+        </div>
+        <div class="pill-card">
+          <div class="pill-icon">🩺</div>
+          <div>
+            <div class="pill-name">Atorvastatin 20mg</div>
+            <div class="pill-time" data-i18n="pill3_time">21:00 · Bu axşam</div>
+          </div>
+        </div>
+        <div class="leyla-bubble-wrap">
+          <div class="leyla-dot">👩‍⚕️</div>
+          <div class="leyla-text" data-i18n="phone_leyla_msg">Leyla: Aytən xanım, bu gün 2 doz qalıb. Axşam Atorvastatini unutmayın! 💙</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── STATS ── -->
+<div class="divider"></div>
+<section class="stats reveal">
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-num gradient-text">94%</div>
+      <div class="stat-label" data-i18n="stat1_label">ortalama riayət faizi</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num gradient-text">3×</div>
+      <div class="stat-label" data-i18n="stat2_label">daha az buraxılan doz</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num gradient-text">50+</div>
+      <div class="stat-label" data-i18n="stat3_label">Bakı apteki xəritədə</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num gradient-text">3</div>
+      <div class="stat-label" data-i18n="stat4_label">dil: AZ · RU · EN</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FEATURES ── -->
+<div class="divider"></div>
+<section class="section reveal" id="features">
+  <div class="section-tag" data-i18n="features_tag">Xüsusiyyətlər</div>
+  <h2 class="section-title" data-i18n="features_title">Sizə lazım olan hər şey bir yerdə</h2>
+  <p class="section-sub" data-i18n="features_sub">Sadəcə xatırlatma deyil — tam dərman idarəetmə sistemi.</p>
+
+  <div class="features-grid">
+    <div class="feat-card">
+      <div class="feat-icon" style="background: rgba(124,106,247,0.15);">⏰</div>
+      <div class="feat-title" data-i18n="feat1_title">Ağıllı xatırlatmalar</div>
+      <div class="feat-desc" data-i18n="feat1_desc">Dəqiq vaxtda bildiriş alırsınız. Tərəddüd etmədən "Qəbul et" düyməsinə basın — bütün qeydlər avtomatik saxlanılır.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon" style="background: rgba(79,195,247,0.15);">👩‍⚕️</div>
+      <div class="feat-title" data-i18n="feat2_title">AI tibb bacısı Leyla</div>
+      <div class="feat-desc" data-i18n="feat2_desc">Bakıda apteklər tapır, dərman haqqında suallarınızı cavablandırır, əlaqəli dərmanları izah edir. Həmişə hazır, həmişə mehriban.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon" style="background: rgba(255,107,107,0.15);">⚠️</div>
+      <div class="feat-title" data-i18n="feat3_title">Dərman qarşılıqlı təsiri</div>
+      <div class="feat-desc" data-i18n="feat3_desc">Bütün dərmanlarınızı eyni anda yoxlayır. Təhlükəli kombinasiyaları real vaxtda xəbərdar edir.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon" style="background: rgba(52,211,153,0.15);">📸</div>
+      <div class="feat-title" data-i18n="feat4_title">Resept skaneri</div>
+      <div class="feat-desc" data-i18n="feat4_desc">Kamerayla resepti çəkin — AI özü dərmanları, dozajları tanıyır və cədvələ əlavə edir. Manual giriş lazım deyil.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon" style="background: rgba(255,183,77,0.15);">👨‍👩‍👧</div>
+      <div class="feat-title" data-i18n="feat5_title">Ailə rejimi</div>
+      <div class="feat-desc" data-i18n="feat5_desc">Valideynlər, yaşlı qohumlar — hamısının dərmanlarını bir cihazdan izləyin. Hər profil ayrı şifrə ilə qorunur.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon" style="background: rgba(124,106,247,0.12);">📊</div>
+      <div class="feat-title" data-i18n="feat6_title">Analitika</div>
+      <div class="feat-desc" data-i18n="feat6_desc">Həftəlik istilik xəritəsi, riayət faizi. Ardıcıllığınızı qoruyun.</div>
+    </div>
+    <!-- 3 NEW features -->
+    <div class="feat-card" style="border-color: rgba(255,107,107,0.25);">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:18px;">
+        <div class="feat-icon" style="background: rgba(255,107,107,0.15); margin-bottom:0;">🆘</div>
+        <span style="font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#FF6B6B;background:rgba(255,107,107,0.12);padding:3px 8px;border-radius:20px;" data-i18n="new_badge">Yeni</span>
+      </div>
+      <div class="feat-title" data-i18n="feat_emergency_title">Təcili Tibbi Kart</div>
+      <div class="feat-desc" data-i18n="feat_emergency_desc">Bütün dərmanlarınızı QR kod ilə bir kartda paylaşın. Təcili yardım üçün həmişə hazır.</div>
+    </div>
+    <div class="feat-card" style="border-color: rgba(255,183,77,0.25);">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:18px;">
+        <div class="feat-icon" style="background: rgba(255,183,77,0.15); margin-bottom:0;">💊</div>
+        <span style="font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#FFB74D;background:rgba(255,183,77,0.12);padding:3px 8px;border-radius:20px;" data-i18n="new_badge">Yeni</span>
+      </div>
+      <div class="feat-title" data-i18n="feat_refill_title">Dərman Qalığı İzləmə</div>
+      <div class="feat-desc" data-i18n="feat_refill_desc">Dərmanınız bitməzdən əvvəl xəbərdar edir. Heç vaxt dərmansız qalmayın.</div>
+    </div>
+    <div class="feat-card" style="border-color: rgba(79,195,247,0.25);">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:18px;">
+        <div class="feat-icon" style="background: rgba(79,195,247,0.15); margin-bottom:0;">👨‍👩‍👧</div>
+        <span style="font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#4FC3F7;background:rgba(79,195,247,0.12);padding:3px 8px;border-radius:20px;" data-i18n="new_badge">Yeni</span>
+      </div>
+      <div class="feat-title" data-i18n="feat_care_title">Ailə Qayğı Rejimi</div>
+      <div class="feat-desc" data-i18n="feat_care_desc">Övladlarınız valideynlərinin dərman qəbulunu uzaqdan izləyə bilər.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── LEYLA SECTION ── -->
+<div class="leyla-section reveal" id="leyla">
+  <div class="leyla-inner">
+    <div class="leyla-text-side">
+      <div class="section-tag">Leyla AI</div>
+      <h2 class="section-title"><span data-i18n="leyla_title_line1">Bakıda apteki</span><br><span class="gradient-text" data-i18n="leyla_title_line2">30 saniyədə tapın</span></h2>
+      <p class="section-sub" data-i18n="leyla_sub" style="margin-bottom: 24px;">
+        Leyla sadəcə xatırlatmadan çox. O, real vaxtda Bakının apteklərini bilir, dərman suallarını cavablandırır, dozasını yoxlayır.
+      </p>
+      <ul style="list-style:none; display:flex; flex-direction:column; gap:14px;">
+        <li style="display:flex;gap:12px;align-items:flex-start;">
+          <span style="font-size:20px;flex-shrink:0;">🏪</span>
+          <div><strong style="font-size:15px;" data-i18n="leyla_feat1_title">50+ aptek bazası</strong><br><span style="font-size:13px;color:var(--text2);" data-i18n="leyla_feat1_desc">Ən yaxın açıq apteki tapır, ünvanı göstərir</span></div>
+        </li>
+        <li style="display:flex;gap:12px;align-items:flex-start;">
+          <span style="font-size:20px;flex-shrink:0;">💬</span>
+          <div><strong style="font-size:15px;" data-i18n="leyla_feat2_title">3 dildə danışır</strong><br><span style="font-size:13px;color:var(--text2);" data-i18n="leyla_feat2_desc">Azərbaycan, Rus, İngilis — istədiyiniz dildə</span></div>
+        </li>
+        <li style="display:flex;gap:12px;align-items:flex-start;">
+          <span style="font-size:20px;flex-shrink:0;">🔬</span>
+          <div><strong style="font-size:15px;" data-i18n="leyla_feat3_title">Tibbi məlumat</strong><br><span style="font-size:13px;color:var(--text2);" data-i18n="leyla_feat3_desc">Dərman əlaqəsini, yan təsirləri izah edir</span></div>
+        </li>
+      </ul>
+    </div>
+    <div class="leyla-visual">
+      <div class="chat-window">
+        <div class="chat-header">
+          <div class="leyla-avatar-lg">👩‍⚕️</div>
+          <div>
+            <div class="chat-name">Leyla</div>
+            <div class="chat-status">● Online</div>
+          </div>
+        </div>
+        <div class="messages-wrap">
+          <div class="msg msg-user" data-i18n="chat_user1">Bakıda Metformin almaq üçün ən yaxın apteki tapın 🏪</div>
+          <div class="msg msg-leyla">
+            <span data-i18n="chat_leyla1_intro">Sizin üçün tapıldı! 😊 Ən yaxın 3 aptek:</span>
+            <div class="pharmacy-card">
+              <div class="pharmacy-name" data-i18n="pharm1_name">💊 Şəfa Əczaçılığı</div>
+              <div class="pharmacy-addr" data-i18n="pharm1_addr">Neftçilər pr. 72, İçərişəhər m.</div>
+              <div class="pharmacy-open" data-i18n="pharm_open24">✓ Açıqdır · 24 saat</div>
+            </div>
+            <div class="pharmacy-card">
+              <div class="pharmacy-name" data-i18n="pharm2_name">💊 Ata Aptek</div>
+              <div class="pharmacy-addr" data-i18n="pharm2_addr">28 May küç. 14, Nəriman</div>
+              <div class="pharmacy-open" data-i18n="pharm_open22">✓ Açıqdır · 09:00–22:00</div>
+            </div>
+          </div>
+          <div class="msg msg-user" data-i18n="chat_user2">Metformin gündə neçə dəfə içilir?</div>
+          <div class="msg msg-leyla" data-i18n="chat_leyla2">Metformin adətən gündə 2-3 dəfə yeməklə qəbul edilir. Dozajınız 500mg isə — səhər və axşam. Həkiminizin tövsiyəsinə əməl edin! 💙</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── TESTIMONIALS ── -->
+<div class="divider"></div>
+<section class="testimonials reveal" id="testimonials">
+  <div class="section-tag" data-i18n="testi_tag">İstifadəçilər deyir</div>
+  <h2 class="section-title" data-i18n="testi_title">Bakıdan real rəylər</h2>
+
+  <div class="testi-grid">
+    <div class="testi-card">
+      <div class="testi-stars">⭐⭐⭐⭐⭐</div>
+      <p class="testi-text" data-i18n="testi1_text">"Anam hər gün 6 dərman içir. Qayğı-dan əvvəl tez-tez unudurdu. İndi özü "Leyla məni xatırladır" deyir. Ailə rejimi əla işləyir."</p>
+      <div class="testi-author">
+        <div class="testi-avatar" data-i18n="testi1_avatar">👩</div>
+        <div>
+          <div class="testi-name" data-i18n="testi1_name">Nigar M.</div>
+          <div class="testi-role" data-i18n="testi1_role">Bakı · Mühasib</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">⭐⭐⭐⭐⭐</div>
+      <p class="testi-text" data-i18n="testi2_text">"Şəkərim var, hər gün dərman içməliyəm. Resept skaneri bir möcüzədir — kamerayla çəkdim, hər şey özü düzəldi."</p>
+      <div class="testi-author">
+        <div class="testi-avatar" data-i18n="testi2_avatar">👨</div>
+        <div>
+          <div class="testi-name" data-i18n="testi2_name">Əli H.</div>
+          <div class="testi-role" data-i18n="testi2_role">Bakı · Müəllim</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">⭐⭐⭐⭐⭐</div>
+      <p class="testi-text" data-i18n="testi3_text">"Qan təzyiqim üçün 3 dərman içirəm. Qarşılıqlı təsir yoxlayıcısı çox vacib idi — Leyla izah etdi, həkimə sual verdim."</p>
+      <div class="testi-author">
+        <div class="testi-avatar" data-i18n="testi3_avatar">👩‍🦳</div>
+        <div>
+          <div class="testi-name" data-i18n="testi3_name">Zəhra K.</div>
+          <div class="testi-role" data-i18n="testi3_role">Bakı · Pensiyaçı</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA BANNER ── -->
+<div class="cta-banner reveal">
+  <h2 class="cta-title"><span data-i18n="cta_final_line1">Sağlamlığınıza qayğı göstərin.</span><br><span class="gradient-text" data-i18n="cta_final_line2">Bu gün başlayın.</span></h2>
+  <p class="cta-sub" data-i18n="cta_final_sub">Pulsuz. Azərbaycanda hazırlanıb. Quraşdırmaq üçün cəmi 30 saniyə.</p>
+  <div class="cta-buttons">
+    <a href="/app"><button class="btn-primary" data-i18n="cta_install">📲 Pulsuz quraşdır</button></a>
+    <a href="#features"><button class="btn-ghost" data-i18n="cta_features">Xüsusiyyətlərə bax</button></a>
+  </div>
+</div>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="footer-logo">💊 Qayğı</span>
+      <p data-i18n="footer_brand_text">Dərmanlarınıza qayğı göstərən ağıllı köməkçi. Bakıda hazırlanıb.</p>
+    </div>
+
+    <div class="footer-col">
+      <div class="footer-col-title" data-i18n="footer_col1_title">Tətbiq</div>
+      <a href="/app" data-i18n="footer_link_home">Ana səhifə</a>
+      <a href="#features" data-i18n="nav_features">Xüsusiyyətlər</a>
+      <a href="#leyla">Leyla AI</a>
+      <a href="#testimonials" data-i18n="nav_reviews">Rəylər</a>
+    </div>
+
+    <div class="footer-col">
+      <div class="footer-col-title" data-i18n="footer_col2_title">Dəstək</div>
+      <a href="mailto:salam@qaygi.app" data-i18n="footer_link_contact">Bizimlə əlaqə</a>
+      <a href="/app" data-i18n="footer_link_download">Tətbiqi yüklə</a>
+    </div>
+
+    <div class="footer-col">
+      <div class="footer-col-title" data-i18n="footer_col3_title">Dil</div>
+      <a href="/" onclick="setLang('az');return false;">Azərbaycan</a>
+      <a href="/" onclick="setLang('ru');return false;">Русский</a>
+      <a href="/" onclick="setLang('en');return false;">English</a>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <span class="footer-copy" data-i18n="footer_copy">© 2025 Qayğı · Bakı, Azərbaycan · Bütün hüquqlar qorunur</span>
+    <a href="https://qaygi.vercel.app" class="footer-domain">qaygi.vercel.app</a>
+  </div>
+</footer>
+
+<script>
+// ── Complete translation table ────────────────────────────────────────────────
+const T = {
+  az: {
+    // Nav
+    cta_install_short:'Tətbiqi aç', nav_features:'Xüsusiyyətlər', nav_reviews:'Rəylər',
+    // Hero
+    hero_badge:'Bakıda işlənib · Azərbaycan, Rus, İngilis dilləri',
+    hero_title_line1:'Dərmanlarınızı', hero_title_line2:'heç vaxt unutmayın',
+    hero_sub:'Qayğı — AI tibb bacısı Leyla ilə ağıllı dərman köməkçisi. Bakıda apteklər tapır, dərman qarşılıqlı təsirini yoxlayır, vaxtında xatırladır.',
+    cta_install:'📲 Pulsuz quraşdır', cta_more:'Daha ətraflı ↓',
+    // Phone mockup
+    phone_greeting:'Sabahınız xeyir', phone_name:'Aytən xanım 👋', phone_streak:'🔥 7 gün',
+    pill1_time:'08:00 · Yeməklə', pill_btn:'Qəbul et',
+    pill2_time:'08:00 · Qəbul edilib', pill2_taken:'✓ Qəbul', pill3_time:'21:00 · Bu axşam',
+    phone_leyla_msg:'Leyla: Aytən xanım, bu gün 2 doz qalıb. Axşam Atorvastatini unutmayın! 💙',
+    // Stats
+    stat1_label:'ortalama riayət faizi', stat2_label:'daha az buraxılan doz',
+    stat3_label:'Bakı apteki xəritədə', stat4_label:'dil: AZ · RU · EN',
+    // Features
+    features_tag:'Xüsusiyyətlər', features_title:'Sizə lazım olan hər şey bir yerdə',
+    features_sub:'Sadəcə xatırlatma deyil — tam dərman idarəetmə sistemi.',
+    feat1_title:'Ağıllı xatırlatmalar',
+    feat1_desc:'Dəqiq vaxtda bildiriş alırsınız. Tərəddüd etmədən "Qəbul et" düyməsinə basın — bütün qeydlər avtomatik saxlanılır.',
+    feat2_title:'AI tibb bacısı Leyla',
+    feat2_desc:'Bakıda apteklər tapır, dərman haqqında suallarınızı cavablandırır. Həmişə hazır, həmişə mehriban.',
+    feat3_title:'Dərman qarşılıqlı təsiri',
+    feat3_desc:'Bütün dərmanlarınızı eyni anda yoxlayır. Təhlükəli kombinasiyaları real vaxtda xəbərdar edir.',
+    feat4_title:'Resept skaneri',
+    feat4_desc:'Kamerayla resepti çəkin — AI özü dərmanları, dozajları tanıyır və cədvələ əlavə edir.',
+    feat5_title:'Ailə rejimi',
+    feat5_desc:'Valideynlər, yaşlı qohumlar — hamısının dərmanlarını bir cihazdan izləyin.',
+    feat6_title:'Analitika', feat6_desc:'Həftəlik istilik xəritəsi, riayət faizi. Ardıcıllığınızı qoruyun.',
+    new_badge:'Yeni',
+    feat_emergency_title:'Təcili Tibbi Kart',
+    feat_emergency_desc:'Bütün dərmanlarınızı QR kod ilə bir kartda paylaşın. Təcili yardım üçün həmişə hazır.',
+    feat_refill_title:'Dərman Qalığı İzləmə',
+    feat_refill_desc:'Dərmanınız bitməzdən əvvəl xəbərdar edir. Heç vaxt dərmansız qalmayın.',
+    feat_care_title:'Ailə Qayğı Rejimi',
+    feat_care_desc:'Övladlarınız valideynlərinin dərman qəbulunu uzaqdan izləyə bilər.',
+    // Leyla section
+    leyla_title_line1:'Bakıda apteki', leyla_title_line2:'30 saniyədə tapın',
+    leyla_sub:'Leyla sadəcə xatırlatmadan çox. O, real vaxtda Bakının apteklərini bilir, dərman suallarını cavablandırır.',
+    leyla_feat1_title:'50+ aptek bazası', leyla_feat1_desc:'Ən yaxın açıq apteki tapır, ünvanı göstərir',
+    leyla_feat2_title:'3 dildə danışır', leyla_feat2_desc:'Azərbaycan, Rus, İngilis — istədiyiniz dildə',
+    leyla_feat3_title:'Tibbi məlumat', leyla_feat3_desc:'Dərman əlaqəsini, yan təsirləri izah edir',
+    // Chat demo
+    chat_user1:'Bakıda Metformin almaq üçün ən yaxın apteki tapın 🏪',
+    chat_leyla1_intro:'Sizin üçün tapıldı! 😊 Ən yaxın 3 aptek:',
+    pharm1_name:'💊 Şəfa Əczaçılığı', pharm1_addr:'Neftçilər pr. 72, İçərişəhər m.',
+    pharm_open24:'✓ Açıqdır · 24 saat',
+    pharm2_name:'💊 Ata Aptek', pharm2_addr:'28 May küç. 14, Nəriman',
+    pharm_open22:'✓ Açıqdır · 09:00–22:00',
+    chat_user2:'Metformin gündə neçə dəfə içilir?',
+    chat_leyla2:'Metformin adətən gündə 2-3 dəfə yeməklə qəbul edilir. Dozajınız 500mg isə — səhər və axşam. Həkiminizin tövsiyəsinə əməl edin! 💙',
+    // Testimonials
+    testi_tag:'İstifadəçilər deyir', testi_title:'Bakıdan real rəylər',
+    testi1_text:'"Anam hər gün 6 dərman içir. Qayğı-dan əvvəl tez-tez unudurdu. Ailə rejimi əla işləyir."',
+    testi1_avatar:'👩', testi1_name:'Nigar M.', testi1_role:'Bakı · Mühasib',
+    testi2_text:'"Şəkərim var. Resept skaneri bir möcüzədir — kamerayla çəkdim, hər şey özü düzəldi."',
+    testi2_avatar:'👨', testi2_name:'Əli H.', testi2_role:'Bakı · Müəllim',
+    testi3_text:'"3 dərman içirəm. Qarşılıqlı təsir yoxlayıcısı çox vacib idi — Leyla izah etdi."',
+    testi3_avatar:'👩‍🦳', testi3_name:'Zəhra K.', testi3_role:'Bakı · Pensiyaçı',
+    // CTA + Footer
+    cta_final_line1:'Sağlamlığınıza qayğı göstərin.', cta_final_line2:'Bu gün başlayın.',
+    cta_final_sub:'Pulsuz. Azərbaycanda hazırlanıb. Quraşdırmaq üçün cəmi 30 saniyə.',
+    cta_features:'Xüsusiyyətlərə bax',
+    footer_brand_text:'Dərmanlarınıza qayğı göstərən ağıllı köməkçi. Bakıda hazırlanıb.',
+    footer_col1_title:'Tətbiq', footer_link_home:'Ana səhifə',
+    footer_col2_title:'Dəstək', footer_link_contact:'Bizimlə əlaqə', footer_link_download:'Tətbiqi yüklə',
+    footer_col3_title:'Dil',
+    footer_copy:'© 2025 Qayğı · Bakı, Azərbaycan · Bütün hüquqlar qorunur',
+  },
+
+  ru: {
+    cta_install_short:'Открыть', nav_features:'Функции', nav_reviews:'Отзывы',
+    hero_badge:'Разработано в Баку · Азербайджан, Русский, Английский',
+    hero_title_line1:'Никогда не пропускайте', hero_title_line2:'свои лекарства',
+    hero_sub:'Qayğı — умный помощник с AI медсестрой Лейлой. Находит аптеки в Баку, проверяет взаимодействия, напоминает вовремя.',
+    cta_install:'📲 Установить бесплатно', cta_more:'Подробнее ↓',
+    phone_greeting:'Доброе утро', phone_name:'Аytən xanım 👋', phone_streak:'🔥 7 дней',
+    pill1_time:'08:00 · С едой', pill_btn:'Принять',
+    pill2_time:'08:00 · Принято', pill2_taken:'✓ Принято', pill3_time:'21:00 · Сегодня вечером',
+    phone_leyla_msg:'Лейла: Aytən xanım, осталось 2 дозы. Не забудьте Аторвастатин вечером! 💙',
+    stat1_label:'соблюдение режима', stat2_label:'меньше пропущенных доз',
+    stat3_label:'аптек в Баку', stat4_label:'языка',
+    features_tag:'Функции', features_title:'Всё что нужно в одном месте',
+    features_sub:'Больше чем напоминание — настоящий помощник здоровья.',
+    feat1_title:'Умные напоминания',
+    feat1_desc:'Получайте уведомления в нужное время. Нажмите «Принять» — все записи сохраняются автоматически.',
+    feat2_title:'AI медсестра Лейла',
+    feat2_desc:'Находит аптеки в Баку, отвечает на вопросы о лекарствах. Всегда рядом, всегда заботливая.',
+    feat3_title:'Взаимодействие препаратов',
+    feat3_desc:'Проверяет все ваши лекарства одновременно. Предупреждает об опасных комбинациях в реальном времени.',
+    feat4_title:'Сканер рецептов',
+    feat4_desc:'Сфотографируйте рецепт — AI сам распознаёт лекарства и добавляет в расписание.',
+    feat5_title:'Семейный режим',
+    feat5_desc:'Родители, пожилые родственники — следите за лекарствами всех с одного устройства.',
+    feat6_title:'Аналитика', feat6_desc:'Тепловая карта, процент соблюдения. Поддерживайте серию.',
+    new_badge:'Новое',
+    feat_emergency_title:'Экстренная медкарта',
+    feat_emergency_desc:'Все лекарства в одной карточке с QR кодом. Всегда готово для скорой помощи.',
+    feat_refill_title:'Контроль запасов',
+    feat_refill_desc:'Предупреждает когда лекарство заканчивается. Никогда не оставайтесь без таблеток.',
+    feat_care_title:'Семейный режим',
+    feat_care_desc:'Дети могут следить за приёмом лекарств родителей удалённо.',
+    leyla_title_line1:'Найдите аптеку в Баку', leyla_title_line2:'за 30 секунд',
+    leyla_sub:'Лейла — больше чем напоминание. Знает аптеки Баку в реальном времени, отвечает на медицинские вопросы.',
+    leyla_feat1_title:'50+ аптек в базе', leyla_feat1_desc:'Находит ближайшую открытую аптеку, показывает адрес',
+    leyla_feat2_title:'Говорит на 3 языках', leyla_feat2_desc:'Азербайджанский, Русский, Английский — ваш выбор',
+    leyla_feat3_title:'Медицинская информация', leyla_feat3_desc:'Объясняет взаимодействия препаратов, побочные эффекты',
+    chat_user1:'Найдите ближайшую аптеку в Баку где есть Метформин 🏪',
+    chat_leyla1_intro:'Нашла для вас! 😊 Ближайшие 3 аптеки:',
+    pharm1_name:'💊 Şəfa Əczaçılığı', pharm1_addr:'пр. Нефтяников 72, Ичери Шехер',
+    pharm_open24:'✓ Открыто · 24 часа',
+    pharm2_name:'💊 Ata Aptek', pharm2_addr:'ул. 28 мая 14, Нариман',
+    pharm_open22:'✓ Открыто · 09:00–22:00',
+    chat_user2:'Сколько раз в день принимать Метформин?',
+    chat_leyla2:'Метформин обычно принимают 2-3 раза в день во время еды. При дозе 500мг — утром и вечером. Следуйте рекомендации вашего врача! 💙',
+    testi_tag:'Отзывы', testi_title:'Реальные отзывы из Баку',
+    testi1_text:'"Мама принимает 6 лекарств. Раньше забывала. Теперь говорит «Лейла напоминает». Семейный режим отличный."',
+    testi1_avatar:'👩', testi1_name:'Нигяр М.', testi1_role:'Баку · Бухгалтер',
+    testi2_text:'"У меня диабет. Сканер рецептов — просто чудо: сфотографировал и всё само настроилось."',
+    testi2_avatar:'👨', testi2_name:'Али Г.', testi2_role:'Баку · Учитель',
+    testi3_text:'"3 препарата от давления. Проверка взаимодействий очень важна — Лейла объяснила всё."',
+    testi3_avatar:'👩‍🦳', testi3_name:'Захра К.', testi3_role:'Баку · Пенсионер',
+    cta_final_line1:'Позаботьтесь о своём здоровье.', cta_final_line2:'Начните сегодня.',
+    cta_final_sub:'Бесплатно. Сделано в Азербайджане. Установка займёт 30 секунд.',
+    cta_features:'Посмотреть функции',
+    footer_brand_text:'Умный помощник по лекарствам. Сделано в Баку.',
+    footer_col1_title:'Приложение', footer_link_home:'Главная',
+    footer_col2_title:'Поддержка', footer_link_contact:'Связаться с нами', footer_link_download:'Скачать приложение',
+    footer_col3_title:'Язык',
+    footer_copy:'© 2025 Qayğı · Баку, Азербайджан · Все права защищены',
+  },
+
+  en: {
+    cta_install_short:'Open App', nav_features:'Features', nav_reviews:'Reviews',
+    hero_badge:'Built in Baku · Azerbaijani, Russian, English',
+    hero_title_line1:'Never miss your', hero_title_line2:'medications again',
+    hero_sub:'Qayğı — smart medication manager with AI nurse Leyla. Finds pharmacies in Baku, checks drug interactions, reminds you on time.',
+    cta_install:'📲 Install Free', cta_more:'Learn more ↓',
+    phone_greeting:'Good morning', phone_name:'Aytan 👋', phone_streak:'🔥 7 days',
+    pill1_time:'08:00 · With food', pill_btn:'Take now',
+    pill2_time:'08:00 · Taken', pill2_taken:'✓ Taken', pill3_time:'21:00 · Tonight',
+    phone_leyla_msg:'Leyla: Aytan, 2 doses left today. Don\'t forget Atorvastatin tonight! 💙',
+    stat1_label:'average adherence rate', stat2_label:'fewer missed doses',
+    stat3_label:'Baku pharmacies mapped', stat4_label:'languages supported',
+    features_tag:'Features', features_title:'Everything you need in one place',
+    features_sub:'More than reminders — your real health companion.',
+    feat1_title:'Smart Reminders',
+    feat1_desc:'Get notified at the exact right time. Tap "Take now" — all records saved automatically.',
+    feat2_title:'AI Nurse Leyla',
+    feat2_desc:'Finds pharmacies in Baku, answers your medication questions. Always ready, always caring.',
+    feat3_title:'Drug Interactions',
+    feat3_desc:'Checks all your medications at once. Alerts you to dangerous combinations in real time.',
+    feat4_title:'Prescription Scanner',
+    feat4_desc:'Photograph your prescription — AI recognizes medications and adds them to your schedule.',
+    feat5_title:'Family Mode',
+    feat5_desc:'Parents, elderly relatives — track everyone\'s medications from one device.',
+    feat6_title:'Analytics', feat6_desc:'Weekly heatmap, adherence rate. Keep your streak going.',
+    new_badge:'New',
+    feat_emergency_title:'Emergency Medical Card',
+    feat_emergency_desc:'All your medications in one card with QR code. Always ready for emergency services.',
+    feat_refill_title:'Refill Tracker',
+    feat_refill_desc:'Warns you before medications run out. Never get caught without your pills.',
+    feat_care_title:'Family Care Mode',
+    feat_care_desc:'Children can remotely monitor parents\' medication adherence.',
+    leyla_title_line1:'Find a pharmacy in Baku', leyla_title_line2:'in 30 seconds',
+    leyla_sub:'Leyla is more than a reminder. She knows Baku pharmacies in real time, answers medical questions, checks doses.',
+    leyla_feat1_title:'50+ pharmacy database', leyla_feat1_desc:'Finds the nearest open pharmacy, shows the address',
+    leyla_feat2_title:'Speaks 3 languages', leyla_feat2_desc:'Azerbaijani, Russian, English — your choice',
+    leyla_feat3_title:'Medical information', leyla_feat3_desc:'Explains drug interactions, side effects',
+    chat_user1:'Find the nearest pharmacy in Baku with Metformin 🏪',
+    chat_leyla1_intro:'Found it for you! 😊 Nearest 3 pharmacies:',
+    pharm1_name:'💊 Şəfa Pharmacy', pharm1_addr:'Neftçilər Ave. 72, Icheri Sheher',
+    pharm_open24:'✓ Open · 24 hours',
+    pharm2_name:'💊 Ata Pharmacy', pharm2_addr:'28 May St. 14, Nariman',
+    pharm_open22:'✓ Open · 09:00–22:00',
+    chat_user2:'How many times a day should I take Metformin?',
+    chat_leyla2:'Metformin is usually taken 2-3 times a day with food. At 500mg dose — morning and evening. Follow your doctor\'s instructions! 💙',
+    testi_tag:'Reviews', testi_title:'Real reviews from Baku',
+    testi1_text:'"My mother takes 6 medications. She used to forget. Now she says Leyla reminds her. Family mode is great."',
+    testi1_avatar:'👩', testi1_name:'Nigar M.', testi1_role:'Baku · Accountant',
+    testi2_text:'"I have diabetes. The prescription scanner is a miracle — I took a photo and everything set itself up."',
+    testi2_avatar:'👨', testi2_name:'Ali H.', testi2_role:'Baku · Teacher',
+    testi3_text:'"I take 3 blood pressure meds. The interaction checker was so important — Leyla explained everything."',
+    testi3_avatar:'👩‍🦳', testi3_name:'Zahra K.', testi3_role:'Baku · Retiree',
+    cta_final_line1:'Take care of your health.', cta_final_line2:'Start today.',
+    cta_final_sub:'Free. Built in Azerbaijan. Takes 30 seconds to set up.',
+    cta_features:'See all features',
+    footer_brand_text:'Your smart medication companion. Built in Baku.',
+    footer_col1_title:'App', footer_link_home:'Home',
+    footer_col2_title:'Support', footer_link_contact:'Contact us', footer_link_download:'Download app',
+    footer_col3_title:'Language',
+    footer_copy:'© 2025 Qayğı · Baku, Azerbaijan · All rights reserved',
+  },
+};
+
+// ── Language switcher ─────────────────────────────────────────────────────────
+function setLang(lang) {
+  if (!T[lang]) lang = 'az';
+  localStorage.setItem('qaygi_landing_lang', lang);
+  const tr = T[lang];
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (tr[key] !== undefined) el.textContent = tr[key];
+  });
+
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (tr[key]) el.placeholder = tr[key];
+  });
+
+  // Use data-lang attribute for reliable active state
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.lang === lang);
+  });
+
+  document.documentElement.lang = lang;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const saved = localStorage.getItem('qaygi_landing_lang');
+  const browser = (navigator.language || '').slice(0, 2);
+  const detected = saved || (['az','ru','en'].includes(browser) ? browser : 'en');
+  setLang(detected);
+
+  // Scroll reveal
+  const io = new IntersectionObserver(
+    entries => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }),
+    { threshold: 0.1, rootMargin: '0px 0px -40px 0px' }
+  );
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+});
+</script>
+</body>
+</html>

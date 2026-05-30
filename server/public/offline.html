@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Qayğı — Offline</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100svh;
+      background: #0A0E1A;
+      color: #F0F4FF;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      gap: 20px;
+    }
+    .icon { font-size: 72px; }
+    h1 {
+      font-size: 26px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #7C6AF7, #4FC3F7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    p { font-size: 15px; color: #8B9CC4; line-height: 1.6; max-width: 300px; }
+    button {
+      margin-top: 8px;
+      padding: 14px 32px;
+      border-radius: 14px;
+      border: none;
+      background: #4FC3F7;
+      color: #0A0E1A;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tip {
+      margin-top: 16px;
+      padding: 14px 18px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      font-size: 13px;
+      color: #4A5568;
+      max-width: 320px;
+    }
+    .tip strong { color: #8B9CC4; }
+  </style>
+</head>
+<body>
+  <div class="icon">📡</div>
+  <h1>You're offline</h1>
+  <p>Qayğı needs a connection to sync your medications and talk to Leyla.</p>
+  <button onclick="location.reload()">Try again</button>
+  <div class="tip">
+    <strong>Tip:</strong> Once you're back online, all your reminders and medication data will sync automatically.
+  </div>
+</body>
+</html>
