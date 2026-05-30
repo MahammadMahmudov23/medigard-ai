@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import path from 'path';
+import fs from 'fs';
 import { getDb } from './db/schema';
 import authRouter from './routes/auth';
 import medicationsRouter from './routes/medications';
@@ -53,22 +54,20 @@ app.use('/api/care', careRouter);
 
 app.get('/api/health', (_req, res) => {
   const pub = path.join(__dirname, '../public');
-  const hasPublic = require('fs').existsSync(pub);
+  const hasPublic = fs.existsSync(pub);
   res.json({
     status: 'ok',
+    v: 'v2-static',
     timestamp: new Date().toISOString(),
     __dirname,
     publicPath: pub,
     publicExists: hasPublic,
-    publicFiles: hasPublic ? require('fs').readdirSync(pub) : [],
+    publicFiles: hasPublic ? fs.readdirSync(pub) : [],
   });
 });
 
 // ── Serve client build (Railway hosting) ──────────────────────────────────────
-// When SERVE_CLIENT=true or client build exists, serve the React SPA + landing page.
-// This makes the Railway URL fully self-contained (no Vercel needed).
 const clientBuildPath = path.join(__dirname, '../public');
-const fs = require('fs');
 if (fs.existsSync(clientBuildPath)) {
   // Static assets (JS/CSS/icons/fonts/etc.)
   app.use(express.static(clientBuildPath, { index: false }));
